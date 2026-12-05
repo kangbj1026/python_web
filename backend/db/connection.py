@@ -1,4 +1,4 @@
-from config import Config  # 환경 변수 설정값이 담긴 Config 클래스 불러오기
+from backend.config import Config  # 환경 변수 설정값이 담긴 Config 클래스 불러오기
 import psycopg  # PostgreSQL 데이터베이스에 접속하기 위한 드라이버
 
 

@@ -1,6 +1,6 @@
-from config import Config  # 환경 변수 설정 클래스 불러오기
+from backend.config import Config  # 환경 변수 설정 클래스 불러오기
 from flask import Flask  # Flask 웹 프레임워크 클래스 불러오기
-from routes.main_routes import main_bp  # 우리가 만든 메인 라우트 블루프린트 불러오기
+from backend.routes.main_routes import main_bp  # 우리가 만든 메인 라우트 블루프린트 불러오기
 
 
 def create_app():

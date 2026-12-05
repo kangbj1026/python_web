@@ -1,4 +1,4 @@
-from db.connection import get_db_connection  # 우리가 만든 PostgreSQL 연결 함수 불러오기
+from backend.db.connection import get_db_connection  # 우리가 만든 PostgreSQL 연결 함수 불러오기
 from flask import Blueprint, render_template  # 라우트 묶음(Blueprint)과 HTML 렌더링 함수
 
 # "main"이라는 이름의 블루프린트 생성 (다른 기능 추가 시 auth_bp, board_bp 등으로 확장 가능)
