@@ -1,48 +1,653 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <!-- 한글 깨짐 방지를 위한 문자 인코딩 설정 -->
   <meta charset="UTF-8">
-  <!-- 모바일·PC 화면 크기에 맞게 반응형 표시 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- routes/main_routes.py에서 넘겨준 project_name 값을 제목에 출력 -->
-  <title>{{ project_name }} - 시작 페이지</title>
+  <title>{{ project_name }} - 온라인 스토어</title>
   <style>
-    /* 화면을 읽기 편하게 꾸미는 기본 스타일 */
+    * {
+      box-sizing: border-box;
+    }
     body {
-      font-family: Arial, sans-serif;
-      max-width: 720px;
-      margin: 48px auto;
-      padding: 0 20px;
-      line-height: 1.6;
+      margin: 0;
+      font-family: "Segoe UI", "Apple SD Gothic Neo", Arial, sans-serif;
+      color: #111827;
+      background: #ffffff;
+      line-height: 1.5;
     }
-    .card {
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 20px;
-      margin-top: 20px;
-    }
-    a.btn {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 8px 14px;
-      background: #2563eb;
-      color: #fff;
+    a {
+      color: inherit;
       text-decoration: none;
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* 1. 깔끔한 상단 헤더 */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .header-inner {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #111827;
+      white-space: nowrap;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .nav-links a:hover {
+      color: #111827;
+    }
+    .header-utils {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #f3f4f6;
+      border-radius: 999px;
+      padding: 6px 14px;
+      border: 1px solid transparent;
+    }
+    .search-box:focus-within {
+      background: #ffffff;
+      border-color: #d1d5db;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13px;
+      width: 150px;
+    }
+    .icon-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .icon-btn:hover {
+      background: #f3f4f6;
+    }
+
+    /* 공통 섹션 스타일 */
+    .section {
+      padding: 48px 0;
+    }
+    .section-alt {
+      background: #f9fafb;
+      border-top: 1px solid #f1f5f9;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 24px;
+      gap: 12px;
+    }
+    .section-header h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .section-header p {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: #6b7280;
+    }
+    .more-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b5563;
+    }
+    .more-link:hover {
+      color: #111827;
+    }
+
+    /* 2. 영상 쇼케이스 섹션 */
+    .video-section {
+      padding: 32px 0 48px;
+    }
+    .video-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+    }
+    .video-main-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #111827 0%, #1f2937 60%, #374151 100%);
+      color: #ffffff;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px;
+    }
+    .video-side-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .video-sub-card {
+      flex: 1;
+      border-radius: 14px;
+      background: #1f2937;
+      color: #ffffff;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #374151;
+    }
+    .video-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .video-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+    .video-duration {
+      font-size: 12px;
+      color: #d1d5db;
+    }
+    .play-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: bold;
+      margin: 18px 0;
+      cursor: pointer;
+    }
+    .video-main-card h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+    .video-main-card p {
+      margin: 0;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+    .video-sub-card h3 {
+      margin: 10px 0 4px;
+      font-size: 16px;
+    }
+    .video-sub-card p {
+      margin: 0;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+
+    /* 3. 카테고리 그리드 */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+    }
+    .category-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 20px 12px;
+      text-align: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .category-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+    }
+    .category-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+    .category-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .category-count {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    /* 4. 상품 카드 그리드 (최신 상품 & 추천 상품) */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .product-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+    }
+    .product-thumb {
+      height: 210px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #6b7280;
+      font-weight: 600;
+    }
+    .product-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #111827;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
       border-radius: 6px;
+    }
+    .product-badge.best {
+      background: #dc2626;
+    }
+    .product-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .product-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .product-desc {
+      font-size: 13px;
+      color: #6b7280;
+      margin: 0;
+    }
+    .price-row {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .discount-rate {
+      font-size: 15px;
+      font-weight: 800;
+      color: #dc2626;
+    }
+    .product-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: #111827;
+    }
+    .original-price {
+      font-size: 12px;
+      color: #9ca3af;
+      text-decoration: line-through;
+    }
+
+    /* 5. 쇼핑몰 표준 하단 푸터 */
+    .site-footer {
+      background: #f8fafc;
+      border-top: 1px solid #e5e7eb;
+      color: #4b5563;
+      font-size: 13px;
+      margin-top: 24px;
+    }
+    .footer-top {
+      padding: 40px 0 32px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 28px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .footer-cs h3 {
+      margin: 0 0 8px;
+      font-size: 15px;
+      color: #111827;
+    }
+    .cs-phone {
+      font-size: 22px;
+      font-weight: 800;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+    .footer-col h4 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #111827;
+    }
+    .footer-col ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .footer-col a:hover {
+      color: #111827;
+      text-decoration: underline;
+    }
+    .footer-bottom {
+      padding: 24px 0 40px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+    .policy-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .company-info {
+      line-height: 1.8;
+    }
+
+    @media (max-width: 960px) {
+      .video-layout {
+        grid-template-columns: 1fr;
+      }
+      .category-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .footer-top {
+        grid-template-columns: 1fr 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+    @media (max-width: 540px) {
+      .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .product-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-top {
+        grid-template-columns: 1fr;
+      }
+      .search-box input {
+        width: 100px;
+      }
     }
   </style>
 </head>
 <body>
-  <!-- 전달받은 변수 값으로 메인 제목 표시 -->
-  <h1>{{ project_name }} 프로젝트</h1>
-  <p>폴더와 역할 분리가 적용된 첫 번째 화면입니다.</p>
+  <!-- 1. 상단 헤더 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{{ url_for('main.home') }}" class="brand">{{ project_name }}</a>
 
-  <div class="card">
-    <h2>연결 테스트</h2>
-    <p>아래 버튼을 눌러 PostgreSQL 데이터베이스 연결 상태를 확인해 보세요.</p>
-    <!-- /db-test 경로로 이동하는 링크 -->
-    <a class="btn" href="/db-test">DB 연결 테스트(/db-test)</a>
-  </div>
+      <nav class="nav-links">
+        <a href="#videos">룩북 영상</a>
+        <a href="#categories">카테고리</a>
+        <a href="#new-arrivals">최신 상품</a>
+        <a href="#recommended">추천 상품</a>
+        <a href="{{ url_for('memo.memos_index') }}">메모장</a>
+      </nav>
+
+      <div class="header-utils">
+        <div class="search-box">
+          <input type="text" placeholder="상품 검색..." aria-label="상품 검색">
+        </div>
+        <button type="button" class="icon-btn">장바구니 (0)</button>
+        <button type="button" class="icon-btn">로그인</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. 영상 쇼케이스 영역 -->
+  <section id="videos" class="video-section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>시즌 미디어 &amp; 룩북 영상</h2>
+          <p>실제 착용 무드와 디테일을 영상으로 먼저 만나보세요.</p>
+        </div>
+        <a href="#videos" class="more-link">전체 영상 보기 →</a>
+      </div>
+
+      <div class="video-layout">
+        <!-- 메인 영상 카드 (추후 <video> 또는 유튜브 <iframe> 삽입 위치) -->
+        <div class="video-main-card">
+          <div class="video-top-row">
+            <span class="video-badge">{{ videos[0].badge }}</span>
+            <span class="video-duration">{{ videos[0].duration }}</span>
+          </div>
+          <div>
+            <div class="play-circle" title="영상 재생">▶</div>
+            <h1>{{ videos[0].title }}</h1>
+            <p>{{ videos[0].subtitle }}</p>
+          </div>
+        </div>
+
+        <!-- 서브 영상 2개 -->
+        <div class="video-side-list">
+          {% for video in videos[1:] %}
+            <div class="video-sub-card">
+              <div class="video-top-row">
+                <span class="video-badge">{{ video.badge }}</span>
+                <span class="video-duration">{{ video.duration }}</span>
+              </div>
+              <div>
+                <h3>▶ {{ video.title }}</h3>
+                <p>{{ video.subtitle }}</p>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 카테고리 영역 -->
+  <section id="categories" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>카테고리</h2>
+          <p>원하는 스타일과 품목별로 빠르게 둘러보세요.</p>
+        </div>
+      </div>
+
+      <div class="category-grid">
+        {% for cat in categories %}
+          <a href="#new-arrivals" class="category-card">
+            <div class="category-icon">{{ cat.icon }}</div>
+            <div class="category-name">{{ cat.name }}</div>
+            <div class="category-count">{{ cat.count }}개 상품</div>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-1. 최신 상품 -->
+  <section id="new-arrivals" class="section">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>최신 상품</h2>
+          <p>이번 주 새롭게 입고된 신상품 컬렉션</p>
+        </div>
+        <a href="#new-arrivals" class="more-link">더보기 →</a>
+      </div>
+
+      <div class="product-grid">
+        {% for item in new_products %}
+          <article class="product-card">
+            <div class="product-thumb" style="background-color: {{ item.color }};">
+              <span class="product-badge">{{ item.badge }}</span>
+              <span>상품 이미지 영역</span>
+            </div>
+            <div class="product-body">
+              <h3 class="product-title">{{ item.name }}</h3>
+              <p class="product-desc">{{ item.desc }}</p>
+              <div class="price-row">
+                <span class="product-price">{{ item.price }}</span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-2. 추천 상품 -->
+  <section id="recommended" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <div>
+          <h2>추천 상품</h2>
+          <p>고객 만족도와 재구매율이 높은 인기 추천 아이템</p>
+        </div>
+        <a href="#recommended" class="more-link">전체 인기순 →</a>
+      </div>
+
+      <div class="product-grid">
+        {% for item in recommended_products %}
+          <article class="product-card">
+            <div class="product-thumb" style="background-color: {{ item.color }};">
+              <span class="product-badge best">{{ item.badge }}</span>
+              <span>상품 이미지 영역</span>
+            </div>
+            <div class="product-body">
+              <h3 class="product-title">{{ item.name }}</h3>
+              <p class="product-desc">{{ item.desc }}</p>
+              <div class="price-row">
+                <span class="discount-rate">{{ item.discount }}</span>
+                <span class="product-price">{{ item.price }}</span>
+                <span class="original-price">{{ item.original_price }}</span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 쇼핑몰 표준 하단 푸터 -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-cs">
+          <h3>고객센터</h3>
+          <div class="cs-phone">1588-0000</div>
+          <div>평일 09:30 ~ 18:00 (점심시간 12:00 ~ 13:00)</div>
+          <div>주말 및 공휴일 휴무 · 1:1 문의 게시판 상시 접수</div>
+        </div>
+
+        <div class="footer-col">
+          <h4>쇼핑 안내</h4>
+          <ul>
+            <li><a href="#new-arrivals">신상품 안내</a></li>
+            <li><a href="#recommended">베스트 추천</a></li>
+            <li><a href="#categories">카테고리 전체보기</a></li>
+            <li><a href="{{ url_for('memo.memos_index') }}">메모장 바로가기</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>고객 지원</h4>
+          <ul>
+            <li><a href="#">공지사항</a></li>
+            <li><a href="#">자주 묻는 질문 (FAQ)</a></li>
+            <li><a href="#">배송 및 교환/반품 안내</a></li>
+            <li><a href="#">1:1 문의하기</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>계정 및 주문</h4>
+          <ul>
+            <li><a href="#">주문/배송 조회</a></li>
+            <li><a href="#">장바구니</a></li>
+            <li><a href="#">관심 상품</a></li>
+            <li><a href="#">멤버십 혜택</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="policy-links">
+          <a href="#">회사소개</a>
+          <a href="#">이용약관</a>
+          <a href="#">개인정보처리방침</a>
+          <a href="#">전자금융거래약관</a>
+          <a href="#">제휴 및 입점문의</a>
+        </div>
+        <div class="company-info">
+          상호명: 주식회사 스토어랩 | 대표자: 홍길동 | 사업자등록번호: 000-00-00000 | 통신판매업신고: 제2026-인천계양-0000호<br>
+          주소: 인천광역시 계양구 삼산동 000-00 | 개인정보보호책임자: 홍길동 | 이메일: support@storelab.example.com<br>
+          © 2026 {{ project_name }}. All rights reserved.
+        </div>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>
