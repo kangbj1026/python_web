@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ project_name | default("STORE Place") }}{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="{{ url_for('main.home') }}" class="brand">{{ project_name | default("STORE Place") }}</a>
+
+        <nav class="nav-links">
+          <!-- <a href="{{ url_for('main.home') }}#videos">룩북 영상</a>
+          <a href="{{ url_for('main.home') }}#categories">카테고리</a>
+          <a href="{{ url_for('main.home') }}#new-arrivals">최신 상품</a>
+          <a href="{{ url_for('main.home') }}#recommended">추천 상품</a>
+          <a href="{{ url_for('memo.memos_index') }}">메모장</a> -->
+          <a href="{{ url_for('main.categories') }}">카테고리</a>
+        </nav>
+
+        <div class="header-utils">
+          <div class="search-box">
+            <input type="text" placeholder="상품 검색..." aria-label="상품 검색">
+          </div>
+          <button type="button" class="icon-btn">장바구니 (0)</button>
+          <button type="button" class="icon-btn">로그인</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page-main">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-top">
+          <div class="footer-cs">
+            <h3>고객센터</h3>
+            <div class="cs-phone">1588-0000</div>
+            <div>평일 09:30 ~ 18:00 (점심시간 12:00 ~ 13:00)</div>
+            <div>주말 및 공휴일 휴무 · 1:1 문의 게시판 상시 접수</div>
+          </div>
+
+          <div class="footer-col">
+            <h4>쇼핑 안내</h4>
+            <ul>
+              <li><a href="{{ url_for('main.home') }}#new-arrivals">신상품 안내</a></li>
+              <li><a href="{{ url_for('main.home') }}#recommended">베스트 추천</a></li>
+              <li><a href="{{ url_for('main.home') }}#categories">카테고리 전체보기</a></li>
+              <li><a href="{{ url_for('memo.memos_index') }}">메모장 바로가기</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>고객 지원</h4>
+            <ul>
+              <li><a href="#">공지사항</a></li>
+              <li><a href="#">자주 묻는 질문 (FAQ)</a></li>
+              <li><a href="#">배송 및 교환/반품 안내</a></li>
+              <li><a href="#">1:1 문의하기</a></li>
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h4>계정 및 주문</h4>
+            <ul>
+              <li><a href="#">주문/배송 조회</a></li>
+              <li><a href="#">장바구니</a></li>
+              <li><a href="#">관심 상품</a></li>
+              <li><a href="#">멤버십 혜택</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <div class="policy-links">
+            <a href="#">회사소개</a>
+            <a href="#">이용약관</a>
+            <a href="#">개인정보처리방침</a>
+            <a href="#">전자금융거래약관</a>
+            <a href="#">제휴 및 입점문의</a>
+          </div>
+          <div class="company-info">
+            상호명: 주식회사 스토어랩 | 대표자: 홍길동 | 사업자등록번호: 000-00-00000 | 통신판매업신고: 제2026-인천계양-0000호<br>
+            주소: 인천광역시 계양구 삼산동 000-00 | 개인정보보호책임자: 홍길동 | 이메일: support@storelab.example.com<br>
+            © 2026 {{ project_name | default("STORE Place") }}. All rights reserved.
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
