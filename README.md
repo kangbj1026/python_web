@@ -25,4 +25,7 @@ cd E:\project\python
 
 # 2. GitHub에 만든 원격 저장소를 내 PC로 복제 (현재 경로 아래에 python_web 폴더 자동 생성)
 git clone [https://github.com/kangbj1026/python_web.git](https://github.com/kangbj1026/python_web.git)
+``` 
+
+## 3. github 브랜치 추가
 
