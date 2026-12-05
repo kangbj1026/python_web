@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}카테고리 - {{ project_name | default("STORE Place") }}{% endblock %}
+
+{% block content %}
+  <section class="page-section">
+    <div class="container">
+      <!-- 공통 페이지 상단 영역 -->
+      <div class="page-head">
+        <div class="breadcrumb">
+          <a href="{{ url_for('main.home') }}">홈</a>
+          <span>/</span>
+          <span>카테고리</span>
+        </div>
+        <h1 class="page-title">카테고리</h1>
+        <p class="page-subtitle">원하는 카테고리를 선택해 상품을 둘러보세요.</p>
+      </div>
+
+      <!-- 페이지별 실제 콘텐츠 영역 -->
+      <div class="page-body">
+        {% if categories %}
+          <div class="category-grid">
+            {% for cat in categories %}
+              <a href="#category-{{ cat.id }}" class="category-card">
+                <div class="category-icon">{{ cat.icon }}</div>
+                <div class="category-name">{{ cat.name }}</div>
+                <div class="category-count">{{ cat.count }}개 상품</div>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p>표시할 카테고리가 아직 없습니다.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}

@@ -1,7 +1,7 @@
 from backend.config import Config  # 환경 변수 설정 클래스 불러오기
 from flask import Flask  # Flask 웹 프레임워크 클래스 불러오기
 from backend.routes.main_routes import main_bp  # 우리가 만든 메인 라우트 블루프린트 불러오기
-
+from backend.routes.memo_routes import memo_bp
 
 def create_app():
   """
@@ -9,13 +9,18 @@ def create_app():
     (Java의 Spring Boot 설정 및 빈 등록/조립 과정과 비슷한 역할)
     """
   # Flask 앱 객체 생성
-  app = Flask(__name__)
+  app = Flask(
+      __name__,
+      template_folder="../frontend/templates",  # backend 폴더 기준 상위 이동 후 templates 지정
+      static_folder="../frontend/static",  # backend 폴더 기준 상위 이동 후 static 지정
+  )
 
   # Config 클래스에 정의된 설정값(DATABASE_URL, SECRET_KEY 등)을 Flask 설정에 반영
   app.config.from_object(Config)
 
   # main_bp 블루프린트를 앱에 등록 (/, /db-test 같은 경로를 활성화)
   app.register_blueprint(main_bp)
+  app.register_blueprint(memo_bp)  # /memos 경로 접두사 붙여서 memo_bp 등록
 
   # 조립이 끝난 앱 객체 반환
   return app

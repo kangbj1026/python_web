@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ project_name }} - 메모 CRUD</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+      background-color: #f9fafb;
+      color: #111827;
+    }
+    h1, h2 {
+      margin-top: 0;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .error-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+    .field {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    input[type="text"],
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+    button, a.btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .memo-item {
+      border-top: 1px solid #e5e7eb;
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+    .memo-item:first-child {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+    .memo-meta {
+      font-size: 12px;
+      color: #6b7280;
+      margin-bottom: 6px;
+    }
+    .memo-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .memo-actions form {
+      display: inline;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>{{ project_name }} 메모장</h1>
+  <p>Route → Service → Repository → PostgreSQL 구조로 동작하는 첫 CRUD 화면입니다.</p>
+
+  {% if error_message %}
+    <div class="error-box">{{ error_message }}</div>
+  {% endif %}
+
+  <div class="card">
+    <h2>새 메모 작성</h2>
+    <form action="{{ url_for('memo.create_memo') }}" method="POST">
+      <div class="field">
+        <label for="title">제목</label>
+        <input id="title" name="title" type="text" maxlength="120" placeholder="제목을 입력하세요" required>
+      </div>
+      <div class="field">
+        <label for="content">내용</label>
+        <textarea id="content" name="content" placeholder="메모 내용을 입력하세요" required></textarea>
+      </div>
+      <button class="btn-primary" type="submit">메모 저장</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>메모 목록 ({{ memos|length }}개)</h2>
+
+    {% if memos %}
+      {% for memo in memos %}
+        <div class="memo-item">
+          <h3>{{ memo.title }}</h3>
+          <div class="memo-meta">
+            ID: {{ memo.id }} | 작성일: {{ memo.created_at }}
+            {% if memo.updated_at and memo.updated_at != memo.created_at %}
+              | 수정일: {{ memo.updated_at }}
+            {% endif %}
+          </div>
+          <p>{{ memo.content }}</p>
+          <div class="memo-actions">
+            <a class="btn btn-secondary" href="{{ url_for('memo.edit_memo_form', memo_id=memo.id) }}">수정</a>
+            <form action="{{ url_for('memo.delete_memo', memo_id=memo.id) }}" method="POST">
+              <button class="btn-danger" type="submit">삭제</button>
+            </form>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p>아직 등록된 메모가 없습니다. 위 폼에서 첫 메모를 남겨보세요.</p>
+    {% endif %}
+  </div>
+</body>
+</html>
