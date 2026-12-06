@@ -10,15 +10,16 @@
   <div class="page-shell">
     <header class="site-header">
       <div class="container header-inner">
-        <a href="{{ url_for('main.home') }}" class="brand">{{ project_name | default("STORE Place") }}</a>
+        <a href="{{ url_for('main.index') }}" class="brand">{{ project_name | default("STORE Place") }}</a>
+		<!-- 기존 'main.home'을 실제 라우트 함수명인 'main.index'로 수정해 메인('/') URL을 생성합니다[cite: 2]. -->
 
         <nav class="nav-links">
-          <!-- <a href="{{ url_for('main.home') }}#videos">룩북 영상</a>
-          <a href="{{ url_for('main.home') }}#categories">카테고리</a>
-          <a href="{{ url_for('main.home') }}#new-arrivals">최신 상품</a>
-          <a href="{{ url_for('main.home') }}#recommended">추천 상품</a>
+          <!-- <a href="{{ url_for('main.index') }}#videos">룩북 영상</a>
+          <a href="{{ url_for('main.index') }}#categories">카테고리</a>
+          <a href="{{ url_for('main.index') }}#new-arrivals">최신 상품</a>
+          <a href="{{ url_for('main.index') }}#recommended">추천 상품</a>
           <a href="{{ url_for('memo.memos_index') }}">메모장</a> -->
-          <a href="{{ url_for('main.categories') }}">카테고리</a>
+          <a href="{{ url_for('category.categories') }}">카테고리</a>
         </nav>
 
         <div class="header-utils">
@@ -48,9 +49,9 @@
           <div class="footer-col">
             <h4>쇼핑 안내</h4>
             <ul>
-              <li><a href="{{ url_for('main.home') }}#new-arrivals">신상품 안내</a></li>
-              <li><a href="{{ url_for('main.home') }}#recommended">베스트 추천</a></li>
-              <li><a href="{{ url_for('main.home') }}#categories">카테고리 전체보기</a></li>
+              <li><a href="{{ url_for('main.index') }}#new-arrivals">신상품 안내</a></li>
+              <li><a href="{{ url_for('main.index') }}#recommended">베스트 추천</a></li>
+              <li><a href="{{ url_for('main.index') }}#categories">카테고리 전체보기</a></li>
               <li><a href="{{ url_for('memo.memos_index') }}">메모장 바로가기</a></li>
             </ul>
           </div>

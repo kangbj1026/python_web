@@ -1,6 +1,6 @@
 from typing import List
 from backend.models.memo import Memo
-from backend.repositories.memo_repo import MemoRepository
+from backend.memo.memo_repo import MemoRepository
 
 
 class MemoService:
