@@ -1,4 +1,4 @@
-from backend.services.memo_service import MemoService
+from backend.memo.memo_service import MemoService
 from flask import Blueprint, redirect, render_template, request, url_for
 
 memo_bp = Blueprint("memo", __name__)

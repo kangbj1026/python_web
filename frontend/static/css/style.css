@@ -533,7 +533,6 @@ a {
   line-height: 1.8;
 }
 
-/* 한 줄 유지가 필요한 링크/버튼 */
 .more-link,
 .icon-btn {
   white-space: nowrap;
@@ -543,6 +542,14 @@ a {
 .page-shell {
   overflow-x: hidden;
 }
+
+.category-card.active {
+  border-color: var(--text-main);
+  background-color: var(--bg-muted);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
+}
+
+/************************************** MEDIA QUERIES **************************************/
 
 @media (max-width: 960px) {
   .video-layout {

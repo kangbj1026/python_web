@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name if product else "상품을 찾을 수 없음" }} - {{ project_name | default("STORE Place") }}{% endblock %}
+
+{% block content %}
+  <section class="page-section">
+    <div class="container">
+      {% if product %}
+        <div class="page-head">
+          <div class="breadcrumb">
+            <a href="{{ url_for('main.index') }}">홈</a>
+            <span>/</span>
+            <a href="{{ url_for('product.product_list') }}">전체 상품</a>
+            <span>/</span>
+            <span>{{ product.name }}</span>
+          </div>
+          <h1 class="page-title">{{ product.name }}</h1>
+          <p class="page-subtitle">{{ product.desc }}</p>
+        </div>
+
+        <div class="page-body" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; align-items: start;">
+          <div class="product-thumb" style="background-color: {{ product.color }}; min-height: 300px; border-radius: 12px;">
+            {% if product.badge %}
+              <span class="product-badge">{{ product.badge }}</span>
+            {% endif %}
+            <span>상품 상세 이미지 영역</span>
+          </div>
+
+          <div>
+            <div class="price-row" style="margin-bottom: 16px;">
+              {% if product.discount_rate %}
+                <span class="discount-rate">{{ product.discount_rate }}%</span>
+              {% endif %}
+              <span class="product-price" style="font-size: 1.5rem;">{{ product.price }}</span>
+              {% if product.original_price %}
+                <span class="original-price">{{ product.original_price }}</span>
+              {% endif %}
+            </div>
+
+            <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 24px;">
+              {{ product.desc or "상세 설명이 준비 중입니다." }}
+            </p>
+
+            <div style="display: flex; gap: 12px;">
+              <a href="{{ url_for('product.product_list') }}" class="btn">목록으로 돌아가기</a>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <div class="page-body" style="text-align: center; padding: 64px 0;">
+          <h1 class="page-title" style="margin-bottom: 12px;">상품을 찾을 수 없습니다</h1>
+          <p style="color: var(--text-muted); margin-bottom: 24px;">
+            삭제되었거나 존재하지 않는 상품입니다.
+          </p>
+          <a href="{{ url_for('product.product_list') }}" class="btn">전체 상품 보기</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

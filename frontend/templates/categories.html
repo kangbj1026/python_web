@@ -5,31 +5,78 @@
 {% block content %}
   <section class="page-section">
     <div class="container">
-      <!-- 공통 페이지 상단 영역 -->
       <div class="page-head">
         <div class="breadcrumb">
-          <a href="{{ url_for('main.home') }}">홈</a>
+          <a href="{{ url_for('main.index') }}">홈</a>
           <span>/</span>
-          <span>카테고리</span>
+          <a href="{{ url_for('category.categories') }}">카테고리</a>
+          {% if selected_category %}
+            <span>/</span>
+            <span>{{ selected_category.name }}</span>
+          {% endif %}
         </div>
-        <h1 class="page-title">카테고리</h1>
-        <p class="page-subtitle">원하는 카테고리를 선택해 상품을 둘러보세요.</p>
+        <h1 class="page-title">
+          {{ selected_category.name if selected_category else "전체 카테고리" }}
+        </h1>
+		
+        <p class="page-subtitle">
+          {% if selected_category %}
+            {{ selected_category.name }} 카테고리의 상품 {{ products | length }}개를 보고 있습니다.
+          {% else %}
+            원하는 카테고리를 선택해 상품을 둘러보세요.
+          {% endif %}
+        </p>
       </div>
 
-      <!-- 페이지별 실제 콘텐츠 영역 -->
       <div class="page-body">
-        {% if categories %}
-          <div class="category-grid">
-            {% for cat in categories %}
-              <a href="#category-{{ cat.id }}" class="category-card">
-                <div class="category-icon">{{ cat.icon }}</div>
-                <div class="category-name">{{ cat.name }}</div>
-                <div class="category-count">{{ cat.count }}개 상품</div>
-              </a>
+        <!-- 카테고리 선택 그리드 -->
+        <div class="category-grid" style="margin-bottom: 40px;">
+          <a href="{{ url_for('category.categories') }}"
+             class="category-card {% if not selected_category %}active{% endif %}">
+            <div class="category-icon">🛍️</div>
+            <div class="category-name">전체 보기</div>
+            <div class="category-count">모든 상품</div>
+          </a>
+
+          {% for cat in categories %}
+            <a href="{{ url_for('category.categories', category_id=cat.id) }}"
+               class="category-card {% if selected_category and selected_category.id == cat.id %}active{% endif %}">
+              <div class="category-icon">{{ cat.icon }}</div>
+              <div class="category-name">{{ cat.name }}</div>
+              <div class="category-count">{{ cat.count }}개 상품</div>
+            </a>
+          {% endfor %}
+        </div>
+
+        <!-- 필터링된 상품 목록 -->
+        {% if products %}
+          <div class="product-grid">
+            {% for item in products %}
+              <article class="product-card">
+                <div class="product-thumb" style="background-color: {{ item.color }};">
+                  <span class="product-badge">{{ item.badge }}</span>
+                  <span>상품 이미지 영역</span>
+                </div>
+                <div class="product-body">
+                  <h3 class="product-title">{{ item.name }}</h3>
+                  <p class="product-desc">{{ item.desc }}</p>
+                  <div class="price-row">
+                    {% if item.discount %}
+                      <span class="discount-rate">{{ item.discount }}</span>
+                    {% endif %}
+                    <span class="product-price">{{ item.price }}</span>
+                    {% if item.original_price %}
+                      <span class="original-price">{{ item.original_price }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </article>
             {% endfor %}
           </div>
         {% else %}
-          <p>표시할 카테고리가 아직 없습니다.</p>
+          <p style="text-align: center; color: var(--text-muted); padding: 48px 0;">
+            해당 카테고리에 등록된 상품이 아직 없습니다.
+          </p>
         {% endif %}
       </div>
     </div>

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}전체 상품 - {{ project_name | default("STORE Place") }}{% endblock %}
+
+{% block content %}
+  <section class="page-section">
+    <div class="container">
+      <div class="page-head">
+        <div class="breadcrumb">
+          <a href="{{ url_for('main.index') }}">홈</a>
+          <span>/</span>
+          <span>전체 상품</span>
+        </div>
+        <h1 class="page-title">전체 상품</h1>
+        <p class="page-subtitle">등록된 상품 {{ products | length }}개를 둘러보세요.</p>
+      </div>
+
+      <div class="page-body">
+        {% if products %}
+          <div class="product-grid">
+            {% for item in products %}
+              <a href="{{ url_for('product.product_detail', product_id=item.id) }}" class="product-card-link">
+                <article class="product-card">
+                  <div class="product-thumb" style="background-color: {{ item.color }};">
+                    {% if item.badge %}
+                      <span class="product-badge">{{ item.badge }}</span>
+                    {% endif %}
+                    <span>상품 이미지 영역</span>
+                  </div>
+                  <div class="product-body">
+                    <h3 class="product-title">{{ item.name }}</h3>
+                    <p class="product-desc">{{ item.desc }}</p>
+                    <div class="price-row">
+                      {% if item.discount_rate %}
+                        <span class="discount-rate">{{ item.discount_rate }}%</span>
+                      {% endif %}
+                      <span class="product-price">{{ item.price }}</span>
+                      {% if item.original_price %}
+                        <span class="original-price">{{ item.original_price }}</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </article>
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="text-align: center; color: var(--text-muted); padding: 48px 0;">
+            등록된 상품이 아직 없습니다.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}
