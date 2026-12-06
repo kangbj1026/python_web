@@ -1,0 +1,80 @@
+{% extends "base.html" %}  {# 공통 헤더·푸터와 스타일을 물려받기 위해 base.html을 확장합니다. #}
+
+{% block title %}{{ provider }} 소셜 로그인 - {{ project_name }}{% endblock %}  {# 선택한 소셜 제공자명을 브라우저 탭 제목에 표시합니다. #}
+
+{% block content %}  {# 소셜 로그인 연결/테스트 화면 본문 영역을 시작합니다. #}
+<section class="section">  {# 기존 섹션 여백과 레이아웃 스타일을 재사용합니다. #}
+	<div class="container" style="max-width: 520px;">  {# 폼 가독성을 위해 폭을 520px로 제한합니다. #}
+		<div class="section-header">  {# 소셜 로그인 안내 헤더 영역입니다. #}
+			<div>  {# 제목 및 설명 그룹입니다. #}
+				<h2>{{ provider }} 소셜 로그인</h2>  {# 현재 선택한 소셜 제공자(GOOGLE, KAKAO, NAVER) 제목입니다. #}
+				<p>소셜 인증 콜백 정보를 입력해 신규 소셜 가입 또는 기존 이메일 계정 연동을 테스트합니다.</p>  {# 화면 목적 설명입니다. #}
+			</div>
+		</div>
+
+		{% with messages = get_flashed_messages(with_categories=true) %}  {# Flask flash 메시지를 카테고리(성공/오류/안내)와 함께 가져옵니다. #}
+			{% if messages %}  {# 출력할 메시지가 있을 때만 알림 영역을 렌더링합니다. #}
+				<div class="flash-messages" style="margin-bottom: 16px;">  {# 플래시 메시지 목록 컨테이너입니다. #}
+					{% for category, message in messages %}  {# 각 플래시 메시지를 순회하며 출력합니다. #}
+						<div class="flash-item flash-{{ category }}" style="padding: 12px 14px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #cbd5e1; background: #f8fafc;">  {# 메시지 상태별 클래스와 기본 박스를 적용합니다. #}
+							{{ message }}  {# 라우트/서비스에서 전달한 안내 문구를 출력합니다. #}
+						</div>
+					{% endfor %}
+				</div>
+			{% endif %}
+		{% endwith %}
+
+		<form method="POST" action="{{ url_for('user.social_callback', provider=provider|lower) }}" class="auth-form" style="display: flex; flex-direction: column; gap: 14px;">  {# 소셜 콜백 라우트(/users/social/<provider>/callback)로 POST 데이터를 전송합니다. #}
+			<div class="form-group">  {# 소셜 플랫폼 고유 회원 ID 입력 영역입니다. #}
+				<label for="provider_user_id" style="display: block; font-weight: 600; margin-bottom: 6px;">소셜 고유 ID (provider_user_id) *</label>  {# 필수 식별자 라벨입니다. #}
+				<input
+					type="text"
+					id="provider_user_id"
+					name="provider_user_id"
+					required
+					placeholder="예: {{ provider|lower }}_user_1001"
+					style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;"
+				/>  {# (provider, provider_user_id) 조합으로 social_accounts에 저장됩니다. #}
+			</div>
+
+			<div class="form-group">  {# 소셜 계정 이메일 입력 영역입니다. #}
+				<label for="email" style="display: block; font-weight: 600; margin-bottom: 6px;">소셜 이메일 (기존 회원과 같으면 자동 연동)</label>  {# 기존 이메일 계정과 매칭 시 연동되는 안내 라벨입니다. #}
+				<input
+					type="email"
+					id="email"
+					name="email"
+					placeholder="예: member@example.com"
+					style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;"
+				/>  {# 입력한 이메일이 기존 users에 있으면 소셜 계정만 추가 연동합니다. #}
+			</div>
+
+			<div class="form-group">  {# 소셜 표시 이름 입력 영역입니다. #}
+				<label for="name" style="display: block; font-weight: 600; margin-bottom: 6px;">이름(또는 닉네임)</label>  {# 신규 소셜 가입 시 사용할 표시명 라벨입니다. #}
+				<input
+					type="text"
+					id="name"
+					name="name"
+					placeholder="예: 소셜사용자"
+					style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;"
+				/>  {# 비워두면 서비스에서 기본 표시명을 자동 생성합니다. #}
+			</div>
+
+			<div class="form-group">  {# 신규 가입 시 부여할 역할 선택 영역입니다. #}
+				<label for="role" style="display: block; font-weight: 600; margin-bottom: 6px;">신규 가입 시 회원 유형</label>  {# 역할 선택 라벨입니다. #}
+				<select id="role" name="role" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px;">  {# BUYER 또는 SELLER 선택 드롭다운입니다. #}
+					<option value="BUYER" selected>구매자 (BUYER)</option>  {# 기본 구매자 역할 옵션입니다. #}
+					<option value="SELLER">판매자 (SELLER)</option>  {# 판매자 역할 옵션입니다. #}
+				</select>
+			</div>
+
+			<button type="submit" style="padding: 12px 16px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; background: #111827; color: #ffffff;">  {# 소셜 로그인/연동 실행 버튼입니다. #}
+				{{ provider }} 로그인 처리
+			</button>
+
+			<div style="text-align: center; margin-top: 8px;">  {# 로그인 화면으로 돌아가는 링크 영역입니다. #}
+				<a href="{{ url_for('user.login') }}" style="font-weight: 600; text-decoration: underline;">일반 로그인 화면으로 돌아가기</a>  {# /users/login으로 이동합니다. #}
+			</div>
+		</form>
+	</div>
+</section>
+{% endblock %}  {# 본문 블록을 종료합니다. #}

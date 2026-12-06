@@ -11,6 +11,7 @@ SessionLocal = sessionmaker(  # DB 세션을 찍어내는 팩토리를 만듭니
     autoflush=False,  # 쿼리 실행 전 자동 flush를 꺼서 의도치 않은 반영을 막습니다.
     autocommit=False,  # 명시적으로 commit/context 종료를 관리하도록 설정합니다.
     future=True,  # SQLAlchemy 2.0 동작 모드를 사용합니다.
+    expire_on_commit=False, # 커밋 후에도 객체 속성이 만료되지 않게 합니다.
 )
 
 Base = (

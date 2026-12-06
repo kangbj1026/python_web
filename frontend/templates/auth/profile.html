@@ -1,0 +1,110 @@
+{% extends "base.html" %}  {# 공통 헤더·푸터와 레이아웃 구조를 물려받기 위해 base.html을 확장합니다. #}
+
+{% block title %}내 정보 - {{ project_name }}{% endblock %}  {# 브라우저 탭 제목을 설정합니다. #}
+
+{% block content %}  {# 마이페이지/회원 프로필 본문 영역을 시작합니다. #}
+<section class="section">  {# 기존 섹션 여백과 레이아웃 스타일을 재사용합니다. #}
+	<div class="container" style="max-width: 680px;">  {# 프로필 카드와 상세 정보를 읽기 좋게 배치할 컨테이너입니다. #}
+		<div class="section-header" style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">  {# 상단 제목 및 로그아웃 버튼 영역입니다. #}
+			<div>  {# 페이지 제목과 안내 문구 그룹입니다. #}
+				<h2>내 회원 정보</h2>  {# 회원 정보 화면 제목입니다. #}
+				<p>회원 등급, 권한 역할, 기본 배송지 및 연동 계정 상태를 확인합니다.</p>  {# 화면 부설명입니다. #}
+			</div>
+
+			<form method="POST" action="{{ url_for('user.logout') }}" style="margin: 0;">  {# 상태 변경 요청인 로그아웃은 POST로 전송합니다. #}
+				<button type="submit" style="padding: 9px 14px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; font-weight: 600; cursor: pointer;">  {# 로그아웃 버튼입니다. #}
+					로그아웃
+				</button>
+			</form>
+		</div>
+
+		{% with messages = get_flashed_messages(with_categories=true) %}  {# Flask flash 메시지를 카테고리(성공/오류/안내)와 함께 가져옵니다. #}
+			{% if messages %}  {# 출력할 메시지가 있을 때만 알림 영역을 렌더링합니다. #}
+				<div class="flash-messages" style="margin-bottom: 16px;">  {# 플래시 메시지 목록 컨테이너입니다. #}
+					{% for category, message in messages %}  {# 각 플래시 메시지를 순회하며 출력합니다. #}
+						<div class="flash-item flash-{{ category }}" style="padding: 12px 14px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #cbd5e1; background: #f8fafc;">  {# 메시지 상태별 스타일 구분용 클래스와 기본 박스를 적용합니다. #}
+							{{ message }}  {# 라우트/서비스에서 전달한 안내 문구를 출력합니다. #}
+						</div>
+					{% endfor %}
+				</div>
+			{% endif %}
+		{% endwith %}
+
+		<div class="profile-card" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #ffffff; margin-bottom: 18px;">  {# 기본 회원 정보 및 역할/등급 요약 카드입니다. #}
+			<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">  {# 역할(role), 등급(grade), 계정 상태(status) 배지 영역입니다. #}
+				<span style="padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: #eff6ff; color: #1d4ed8;">  {# 회원 역할 배지입니다. #}
+					역할: {{ user.role }}
+				</span>
+				<span style="padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: #fefce8; color: #a16207;">  {# 회원 등급 배지입니다. #}
+					등급: {{ user.grade }}
+				</span>
+				<span style="padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: #f0fdf4; color: #15803d;">  {# 계정 상태 배지입니다. #}
+					상태: {{ user.status }}
+				</span>
+			</div>
+
+			<dl style="display: grid; grid-template-columns: 140px 1fr; row-gap: 10px; column-gap: 12px; margin: 0;">  {# 회원 기본 속성 목록입니다. #}
+				<dt style="font-weight: 600; color: #475569;">이름</dt>  {# 이름 라벨 #}
+				<dd style="margin: 0;">{{ user.name }}</dd>  {# 저장된 회원 이름 출력 #}
+
+				<dt style="font-weight: 600; color: #475569;">이메일</dt>  {# 이메일 라벨 #}
+				<dd style="margin: 0;">{{ user.email }}</dd>  {# 로그인/식별용 이메일 출력 #}
+
+				<dt style="font-weight: 600; color: #475569;">연락처</dt>  {# 연락처 라벨 #}
+				<dd style="margin: 0;">{{ user.phone or '미등록' }}</dd>  {# 연락처 미입력 시 기본 문구 표시 #}
+
+				<dt style="font-weight: 600; color: #475569;">기본 배송지</dt>  {# 배송지 라벨 #}
+				<dd style="margin: 0;">  {# 우편번호와 기본 주소 조합 출력 영역 #}
+					{% if user.default_address %}
+						{% if user.postal_code %}[{{ user.postal_code }}] {% endif %}{{ user.default_address }}
+					{% else %}
+						미등록
+					{% endif %}
+				</dd>
+
+				<dt style="font-weight: 600; color: #475569;">가입일</dt>  {# 가입일 라벨 #}
+				<dd style="margin: 0;">{{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else '-' }}</dd>  {# 가입 일시 포맷 출력 #}
+
+				<dt style="font-weight: 600; color: #475569;">최근 로그인</dt>  {# 최근 로그인 라벨 #}
+				<dd style="margin: 0;">{{ user.last_login_at.strftime('%Y-%m-%d %H:%M') if user.last_login_at else '기록 없음' }}</dd>  {# 마지막 로그인 일시 출력 #}
+			</dl>
+		</div>
+
+		{% if user.role == 'SELLER' %}  {# 판매자 회원인 경우 seller_profiles 정보를 추가로 보여줍니다. #}
+			<div class="seller-card" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #ffffff; margin-bottom: 18px;">  {# 판매자 스토어 정보 카드입니다. #}
+				<h3 style="margin-top: 0; margin-bottom: 12px;">판매자 스토어 정보</h3>  {# 판매자 섹션 제목입니다. #}
+				{% if user.seller_profile %}  {# 연결된 SellerProfile 레코드가 있는 경우 상세 항목을 출력합니다. #}
+					<dl style="display: grid; grid-template-columns: 140px 1fr; row-gap: 10px; column-gap: 12px; margin: 0;">  {# 판매자 프로필 속성 목록입니다. #}
+						<dt style="font-weight: 600; color: #475569;">스토어명</dt>  {# 스토어명 라벨 #}
+						<dd style="margin: 0;">{{ user.seller_profile.store_name }}</dd>  {# 등록된 스토어명 출력 #}
+
+						<dt style="font-weight: 600; color: #475569;">사업자등록번호</dt>  {# 사업자등록번호 라벨 #}
+						<dd style="margin: 0;">{{ user.seller_profile.business_number or '미입력' }}</dd>  {# 사업자등록번호 출력 #}
+
+						<dt style="font-weight: 600; color: #475569;">입점 승인 여부</dt>  {# 승인 상태 라벨 #}
+						<dd style="margin: 0;">{{ '승인 완료' if user.seller_profile.is_verified else '승인 대기중' }}</dd>  {# is_verified 불리언 값에 따른 상태 표시 #}
+					</dl>
+				{% else %}  {# 역할이 SELLER인데 프로필 레코드가 아직 없는 경우 안내합니다. #}
+					<p style="margin: 0; color: #64748b;">판매자 프로필 정보가 아직 등록되지 않았습니다.</p>  {# 프로필 미등록 안내 문구입니다. #}
+				{% endif %}
+			</div>
+		{% endif %}
+
+		<div class="social-card" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #ffffff;">  {# 소셜 로그인 연동 현황 카드입니다. #}
+			<h3 style="margin-top: 0; margin-bottom: 12px;">연동된 소셜 계정</h3>  {# 소셜 연동 섹션 제목입니다. #}
+			{% if user.social_accounts %}  {# 연동된 소셜 계정이 하나 이상 있으면 목록으로 출력합니다. #}
+				<ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px;">  {# 연동 소셜 계정 목록입니다. #}
+					{% for social in user.social_accounts %}  {# 각 소셜 계정 연동 레코드를 순회합니다. #}
+						<li style="padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">  {# 제공자명과 소셜 계정 이메일/ID를 표시합니다. #}
+							<strong>{{ social.provider }}</strong>  {# 소셜 제공자(GOOGLE, KAKAO, NAVER) 출력 #}
+							<span style="color: #475569;">{{ social.provider_email or social.provider_user_id }}</span>  {# 연동 이메일 또는 외부 고유 ID 출력 #}
+						</li>
+					{% endfor %}
+				</ul>
+			{% else %}  {# 연동된 소셜 계정이 없는 경우 안내 문구를 표시합니다. #}
+				<p style="margin: 0; color: #64748b;">연동된 소셜 계정이 없습니다.</p>  {# 미연동 안내 문구입니다. #}
+			{% endif %}
+		</div>
+	</div>
+</section>
+{% endblock %}  {# 본문 블록을 종료합니다. #}
