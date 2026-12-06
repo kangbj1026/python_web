@@ -19,7 +19,6 @@ class ProductService:  # 상품 목록 및 상세 화면용 데이터를 가공�
 	def _format_product(self, product: dict) -> dict:  # 인스턴스 메서드이므로 첫 번째 인자로 self를 받습니다.
 		formatted = dict(product)  # 원본 딕셔너리를 보존하기 위해 복사합니다.
 		raw_price = formatted.get("price")  # 기존 price 값을 가져옵니다.
-		print(f"Debug: Raw price for product ID {formatted.get('id')}: {raw_price}")  # 디버그용 출력
 		if isinstance(raw_price, (int, float)):  # 숫자 타입인 경우
 			formatted["price"] = f"{int(raw_price):,}원"  # 천 단위 콤마와 '원'을 붙입니다.
 		elif isinstance(raw_price, str):  # 문자열 타입인 경우
