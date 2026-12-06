@@ -1,133 +1,137 @@
-{% extends "base.html" %}
+{% extends "base.html" %}  {# 공통 레이아웃 템플릿을 상속받습니다. #}
 
-{% block title %}{{ project_name }} - 온라인 스토어{% endblock %}
+{% block title %}{{ project_name }} - 온라인 스토어{% endblock %}  {# 브라우저 탭 제목에 프로젝트 이름을 출력합니다. #}
 
-{% block content %}
-  <section id="videos" class="video-section">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2>시즌 미디어 &amp; 룩북 영상</h2>
-          <p>실제 착용 무드와 디테일을 영상으로 먼저 만나보세요.</p>
-        </div>
-        <a href="#videos" class="more-link">전체 영상 보기 →</a>
-      </div>
+{% block content %}  {# 메인 페이지 본문 블록을 시작합니다. #}
+<section id="videos" class="video-section">  {# 시즌 미디어 및 룩북 영상 섹션입니다. #}
+	<div class="container">  {# 섹션 콘텐츠 폭을 맞추는 컨테이너입니다. #}
+	<div class="section-header">  {# 섹션 제목과 전체 보기 링크 영역입니다. #}
+		<div>  {# 섹션 제목 및 설명 그룹입니다. #}
+		<h2>시즌 미디어 &amp; 룩북 영상</h2>  {# 섹션 제목입니다. #}
+		<p>실제 착용 무드와 디테일을 영상으로 먼저 만나보세요.</p>  {# 섹션 부설명입니다. #}
+		</div>
+		<a href="#videos" class="more-link">전체 영상 보기 →</a>  {# 영상 섹션으로 이동하는 링크입니다. #}
+	</div>
 
-      <div class="video-layout">
-        <div class="video-main-card">
-          <div class="video-top-row">
-            <span class="video-badge">{{ videos[0].badge }}</span>
-            <span class="video-duration">{{ videos[0].duration }}</span>
-          </div>
-          <div>
-            <div class="play-circle" title="영상 재생">▶</div>
-            <h1>{{ videos[0].title }}</h1>
-            <p>{{ videos[0].subtitle }}</p>
-          </div>
-        </div>
+	<div class="video-layout">  {# 메인 영상과 서브 영상 목록을 배치하는 레이아웃입니다. #}
+		<div class="video-main-card">  {# 대표 룩북 영상 카드입니다. #}
+		<div class="video-top-row">  {# 배지와 재생 시간을 표시하는 상단 줄입니다. #}
+			<span class="video-badge">{{ videos[0].badge }}</span>  {# 대표 영상 배지입니다. #}
+			<span class="video-duration">{{ videos[0].duration }}</span>  {# 대표 영상 재생 시간입니다. #}
+		</div>
+		<div>  {# 재생 버튼, 제목, 부제목 영역입니다. #}
+			<div class="play-circle" title="영상 재생">▶</div>  {# 재생 아이콘 버튼입니다. #}
+			<h1>{{ videos[0].title }}</h1>  {# 대표 영상 제목입니다. #}
+			<p>{{ videos[0].subtitle }}</p>  {# 대표 영상 부제목입니다. #}
+		</div>
+		</div>
 
-        <div class="video-side-list">
-          {% for video in videos[1:] %}
-            <div class="video-sub-card">
-              <div class="video-top-row">
-                <span class="video-badge">{{ video.badge }}</span>
-                <span class="video-duration">{{ video.duration }}</span>
-              </div>
-              <div>
-                <h3>▶ {{ video.title }}</h3>
-                <p>{{ video.subtitle }}</p>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-    </div>
-  </section>
+		<div class="video-side-list">  {# 우측/하단 서브 영상 카드 목록입니다. #}
+		{% for video in videos[1:] %}  {# 두 번째 영상부터 순회하며 카드를 렌더링합니다. #}
+			<div class="video-sub-card">  {# 개별 서브 영상 카드입니다. #}
+			<div class="video-top-row">  {# 배지와 재생 시간을 표시하는 상단 줄입니다. #}
+				<span class="video-badge">{{ video.badge }}</span>  {# 서브 영상 배지입니다. #}
+				<span class="video-duration">{{ video.duration }}</span>  {# 서브 영상 재생 시간입니다. #}
+			</div>
+			<div>  {# 서브 영상 제목과 부제목 영역입니다. #}
+				<h3>▶ {{ video.title }}</h3>  {# 서브 영상 제목입니다. #}
+				<p>{{ video.subtitle }}</p>  {# 서브 영상 부제목입니다. #}
+			</div>
+			</div>
+		{% endfor %}
+		</div>
+	</div>
+	</div>
+</section>
 
-  <section id="categories" class="section section-alt">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2>카테고리</h2>
-          <p>원하는 스타일과 품목별로 빠르게 둘러보세요.</p>
-        </div>
-      </div>
+<section id="categories" class="section section-alt">  {# 카테고리 탐색 섹션입니다. #}
+	<div class="container">  {# 섹션 콘텐츠 폭을 맞추는 컨테이너입니다. #}
+	<div class="section-header">  {# 카테고리 섹션 헤더 영역입니다. #}
+		<div>  {# 제목 및 설명 그룹입니다. #}
+		<h2>카테고리</h2>  {# 섹션 제목입니다. #}
+		<p>원하는 스타일과 품목별로 빠르게 둘러보세요.</p>  {# 섹션 부설명입니다. #}
+		</div>
+	</div>
 
-      <div class="category-grid">
-        {% for cat in categories %}
-          <a href="#new-arrivals" class="category-card">
-            <div class="category-icon">{{ cat.icon }}</div>
-            <div class="category-name">{{ cat.name }}</div>
-            <div class="category-count">{{ cat.count }}개 상품</div>
-          </a>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
+	<div class="category-grid">  {# 카테고리 카드들을 격자로 배치합니다. #}
+		{% for cat in categories %}  {# 조회된 카테고리 목록을 순회합니다. #}
+		<a href="{{ url_for('category.categories', category_id=cat.id) }}" class="category-card">  {# 카테고리 카드 링크입니다. #}
+			<div class="category-icon">{{ cat.icon }}</div>  {# 카테고리 아이콘입니다. #}
+			<div class="category-name">{{ cat.name }}</div>  {# 카테고리 이름입니다. #}
+			<div class="category-count">{{ cat.count }}개 상품</div>  {# 카테고리별 상품 수입니다. #}
+		</a>
+		{% endfor %}
+	</div>
+	</div>
+</section>
 
-  <section id="new-arrivals" class="section">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2>최신 상품</h2>
-          <p>이번 주 새롭게 입고된 신상품 컬렉션</p>
-        </div>
-        <a href="#new-arrivals" class="more-link">더보기 →</a>
-      </div>
+<section id="new-arrivals" class="section">  {# 최신 상품 섹션입니다. #}
+	<div class="container">  {# 섹션 콘텐츠 폭을 맞추는 컨테이너입니다. #}
+	<div class="section-header">  {# 섹션 헤더와 더보기 링크 영역입니다. #}
+		<div>  {# 제목 및 설명 그룹입니다. #}
+		<h2>최신 상품</h2>  {# 섹션 제목입니다. #}
+		<p>이번 주 새롭게 입고된 신상품 컬렉션</p>  {# 섹션 부설명입니다. #}
+		</div>
+		<a href="{{ url_for('category.categories') }}" class="more-link">더보기 →</a>  {# 최신 상품 더보기 링크입니다. #}
+	</div>
 
-      <div class="product-grid">
-        {% for item in new_products %}
-          <article class="product-card">
-            <div class="product-thumb" style="background-color: {{ item.color }};">
-              <span class="product-badge">{{ item.badge }}</span>
-              <span>상품 이미지 영역</span>
-            </div>
-            <div class="product-body">
-              <h3 class="product-title">{{ item.name }}</h3>
-              <p class="product-desc">{{ item.desc }}</p>
-              <div class="price-row">
-                <span class="product-price">{{ item.price }}</span>
-              </div>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
+	<div class="product-grid">  {# 최신 상품 카드 그리드입니다. #}
+		{% for item in new_products %}  {# 신상품 목록을 순회합니다. #}
+		<a href="{{ url_for('product.product_detail', product_id=item.id) }}" class="product-card">  {# 클릭 시 해당 상품 상세 페이지로 이동합니다. #}
+			<article>  {# 개별 상품 정보를 담는 아티클 요소입니다. #}
+				<div class="product-thumb" style="background-color: {{ item.color }};">  {# 상품 배경색과 썸네일 영역입니다. #}
+				<span class="product-badge">{{ item.badge }}</span>  {# 신상품 배지입니다. #}
+				<span>상품 이미지 영역</span>  {# 임시 이미지 안내 문구입니다. #}
+				</div>
+				<div class="product-body">  {# 상품 텍스트 정보 영역입니다. #}
+				<h3 class="product-title">{{ item.name }}</h3>  {# 상품명입니다. #}
+				<p class="product-desc">{{ item.desc }}</p>  {# 상품 설명입니다. #}
+				<div class="price-row">  {# 가격 표시 영역입니다. #}
+					<span class="product-price">{{ item.price }}</span>  {# 포맷팅된 판매가입니다. #}
+				</div>
+				</div>
+			</article>
+		</a>
+		{% endfor %}
+	</div>
+	</div>
+</section>
 
-  <section id="recommended" class="section section-alt">
-    <div class="container">
-      <div class="section-header">
-        <div>
-          <h2>추천 상품</h2>
-          <p>고객 만족도와 재구매율이 높은 인기 추천 아이템</p>
-        </div>
-        <a href="#recommended" class="more-link">전체 인기순 →</a>
-      </div>
+<section id="recommended" class="section section-alt">  {# 추천 상품 섹션입니다. #}
+	<div class="container">  {# 섹션 콘텐츠 폭을 맞추는 컨테이너입니다. #}
+	<div class="section-header">  {# 섹션 헤더와 인기순 링크 영역입니다. #}
+		<div>  {# 제목 및 설명 그룹입니다. #}
+		<h2>추천 상품</h2>  {# 섹션 제목입니다. #}
+		<p>고객 만족도와 재구매율이 높은 인기 추천 아이템</p>  {# 섹션 부설명입니다. #}
+		</div>
+		<a href="#recommended" class="more-link">전체 인기순 →</a>  {# 추천 상품 링크입니다. #}
+	</div>
 
-      <div class="product-grid">
-        {% for item in recommended_products %}
-          <article class="product-card">
-            <div class="product-thumb" style="background-color: {{ item.color }};">
-              <span class="product-badge best">{{ item.badge }}</span>
-              <span>상품 이미지 영역</span>
-            </div>
-            <div class="product-body">
-              <h3 class="product-title">{{ item.name }}</h3>
-              <p class="product-desc">{{ item.desc }}</p>
-              <div class="price-row">
-                {% if item.discount %}
-                  <span class="discount-rate">{{ item.discount }}</span>
-                {% endif %}
-                <span class="product-price">{{ item.price }}</span>
-                {% if item.original_price %}
-                  <span class="original-price">{{ item.original_price }}</span>
-                {% endif %}
-              </div>
-            </div>
-          </article>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-{% endblock %}
+	<div class="product-grid">  {# 추천 상품 카드 그리드입니다. #}
+		{% for item in recommended_products %}  {# 추천 상품 목록을 순회합니다. #}
+		<a href="{{ url_for('product.product_detail', product_id=item.id) }}" class="product-card">  {# 클릭 시 해당 상품 상세 페이지로 이동합니다. #}
+			<article>  {# 개별 추천 상품 정보를 담는 아티클 요소입니다. #}
+				<div class="product-thumb" style="background-color: {{ item.color }};">  {# 상품 배경색과 썸네일 영역입니다. #}
+				<span class="product-badge best">{{ item.badge }}</span>  {# 인기/추천 배지입니다. #}
+				<span>상품 이미지 영역</span>  {# 임시 이미지 안내 문구입니다. #}
+				</div>
+				<div class="product-body">  {# 상품 텍스트 정보 영역입니다. #}
+				<h3 class="product-title">{{ item.name }}</h3>  {# 상품명입니다. #}
+				<p class="product-desc">{{ item.desc }}</p>  {# 상품 설명입니다. #}
+				<div class="price-row">  {# 할인율, 판매가, 정가를 표시하는 영역입니다. #}
+					{% if item.discount %}  {# 할인 정보가 있으면 표시합니다. #}
+					<span class="discount-rate">{{ item.discount }}</span>  {# 할인 표시 값입니다. #}
+					{% endif %}
+					<span class="product-price">{{ item.price }}</span>  {# 포맷팅된 판매가입니다. #}
+					{% if item.original_price %}  {# 정가가 있으면 함께 표시합니다. #}
+					<span class="original-price">{{ item.original_price }}</span>  {# 정가 표시 값입니다. #}
+					{% endif %}
+				</div>
+				</div>
+			</article>
+		</a>
+		{% endfor %}
+	</div>
+	</div>
+</section>
+{% endblock %}  {# 메인 페이지 본문 블록을 종료합니다. #}
