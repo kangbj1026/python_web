@@ -1,30 +1,21 @@
-from backend.db.connection import get_db_connection  # 우리가 만든 PostgreSQL 연결 함수 불러오기
-from backend.main.main_service import MainService
-from flask import Blueprint, render_template, request # 라우트 묶음(Blueprint)과 HTML 렌더링 함수
+from backend.main.main_service import MainService  # 메인 화면 비즈니스 로직을 처리하는 서비스 클래스를 불러옵니다.
+from flask import Blueprint, render_template  # 블루프린트 생성과 HTML 템플릿 렌더링 함수를 불러옵니다.
 
-# "main"이라는 이름의 블루프린트 생성 (다른 기능 추가 시 auth_bp, board_bp 등으로 확장 가능)
-main_bp = Blueprint("main", __name__)
+main_bp = Blueprint("main", __name__)  # "main" 블루프린트 인스턴스를 생성합니다(기능 확장 시 별도 블루프린트 추가 가능).
 
-main_service = MainService()
+main_service = MainService()  # 메인 화면 데이터를 조합할 서비스 인스턴스를 생성합니다.
 
-@main_bp.route("/")  # 메인 홈 경로('/')를 등록합니다.
+
+@main_bp.route("/")  # 메인 홈 경로('/')에 대한 GET 라우트를 등록합니다.
 def index():  # 메인 페이지를 렌더링하는 뷰 함수입니다.
-  categories = (
-      main_service.get_categories()
-  )  # 기존 MainService의 카테고리 조회 메서드를 호출합니다(이름이 다르면 기존 메서드명으로 맞추세요).
-  videos = (
-      main_service.get_videos()
-  )  # 기존 MainService의 영상 목록 조회 메서드를 호출합니다.
-  new_products = (
-      main_service.get_new_products()
-  )  # 기존 MainService의 신상품 조회 메서드를 호출합니다.
-  recommended_products = (
-      main_service.get_recommended_products()
-  )  # 기존 MainService의 추천 상품 조회 메서드를 호출합니다.
-  return render_template(  # index.html에 필요한 데이터를 전달해 렌더링합니다.
-      "index.html",  # 렌더링할 메인 템플릿 파일명입니다.
-      categories=categories,  # 카테고리 목록 데이터입니다.
-      videos=videos,  # 영상 목록 데이터입니다.
-      new_products=new_products,  # 신상품 목록 데이터입니다.
-      recommended_products=recommended_products,  # 추천 상품 목록 데이터입니다.
-  )
+	categories = main_service.get_categories()  # 메인 화면에 표시할 카테고리 목록을 조회합니다.
+	videos = main_service.get_videos()  # 메인 화면에 표시할 영상/룩북 목록을 조회합니다.
+	new_products = main_service.get_new_products()  # 메인 화면에 표시할 신상품 목록을 조회합니다.
+	recommended_products = main_service.get_recommended_products()  # 메인 화면에 표시할 추천 상품 목록을 조회합니다.
+	return render_template(  # index.html 템플릿에 조회한 데이터를 전달해 렌더링합니다.
+		"index.html",  # 렌더링할 메인 템플릿 파일명입니다.
+		categories=categories,  # 카테고리 목록 데이터
+		videos=videos,  # 영상 목록 데이터
+		new_products=new_products,  # 신상품 목록 데이터
+		recommended_products=recommended_products,  # 추천 상품 목록 데이터
+	)
