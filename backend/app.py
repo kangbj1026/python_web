@@ -4,6 +4,7 @@ from backend.main.main_routes import main_bp  # 우리가 만든 메인 라우�
 from backend.memo.memo_routes import memo_bp
 from backend.category.category_routes import category_bp
 from backend.product.product_routes import product_bp
+from backend.user.user_routes import user_bp  # 회원 관련 라우트 블루프린트 불러오기
 
 def create_app():
 	"""
@@ -25,6 +26,7 @@ def create_app():
 	app.register_blueprint(memo_bp)  # /memos 경로 접두사 붙여서 memo_bp 등록
 	app.register_blueprint(category_bp)
 	app.register_blueprint(product_bp)
+	app.register_blueprint(user_bp)  # /users 경로 접두사 붙여서 user_bp 등록
 
 
   # 조립이 끝난 앱 객체 반환
