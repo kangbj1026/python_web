@@ -30,65 +30,147 @@
 			{% endif %}
 		{% endwith %}
 
-		<div class="profile-card" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #ffffff; margin-bottom: 18px;">  {# 기본 회원 정보 및 역할/등급 요약 카드입니다. #}
-			<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">  {# 역할(role), 등급(grade), 계정 상태(status) 배지 영역입니다. #}
-				<span style="padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: #eff6ff; color: #1d4ed8;">  {# 회원 역할 배지입니다. #}
-					역할: {{ user.role }}
-				</span>
-				<span style="padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: #fefce8; color: #a16207;">  {# 회원 등급 배지입니다. #}
-					등급: {{ user.grade }}
-				</span>
-				<span style="padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: #f0fdf4; color: #15803d;">  {# 계정 상태 배지입니다. #}
-					상태: {{ user.status }}
-				</span>
+		<form method="POST" action="{{ url_for('user.profile') }}" id="profileEditForm">  {# 내 정보 수정 폼입니다. #}
+			<div class="profile-card" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #ffffff; margin-bottom: 18px;">  {# 기본 회원 정보 및 역할/등급 요약 카드입니다. #}
+				<div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">  {# 배지 영역과 수정/저장/취소 버튼 영역입니다. #}
+					<div style="display: flex; flex-wrap: wrap; gap: 8px;">  {# 역할(role), 등급(grade), 계정 상태(status) 배지 영역입니다. #}
+						<span style="padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: #eff6ff; color: #1d4ed8;">  {# 회원 역할 배지입니다. #}
+							역할: {{ user.role }}
+						</span>
+						<span style="padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: #fefce8; color: #a16207;">  {# 회원 등급 배지입니다. #}
+							등급: {{ user.grade }}
+						</span>
+						<span style="padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; background: #f0fdf4; color: #15803d;">  {# 계정 상태 배지입니다. #}
+							상태: {{ user.status }}
+						</span>
+					</div>
+
+					<button type="button" id="editModeBtn" style="padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; font-weight: 600; cursor: pointer;">  {# 보기 모드에서 보이는 정보 수정 버튼입니다. #}
+						정보 수정
+					</button>
+
+					<div id="editActionBtns" style="display: none; gap: 8px;">  {# 수정 모드에서 보이는 취소 및 저장 버튼 그룹입니다. #}
+						<button type="button" id="cancelEditBtn" style="padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; font-weight: 600; cursor: pointer;">  {# 수정 취소 버튼입니다. #}
+							취소
+						</button>
+						<button type="submit" style="padding: 7px 14px; border: none; border-radius: 8px; background: #1d4ed8; color: #ffffff; font-weight: 600; cursor: pointer;">  {# 변경 내용 저장 버튼입니다. #}
+							정보 저장
+						</button>
+					</div>
+				</div>
+
+				<dl style="display: grid; grid-template-columns: 140px 1fr; row-gap: 10px; column-gap: 12px; align-items: center; margin: 0;">  {# 회원 기본 속성 목록입니다. #}
+					<dt style="font-weight: 600; color: #475569;">이름</dt>  {# 이름 라벨 #}
+					<dd style="margin: 0;">
+						<span class="view-only">{{ user.name }}</span>  {# 조회 모드 이름 표시 #}
+						<input
+							type="text"
+							id="name"
+							name="name"
+							maxlength="30"
+							class="edit-only"
+							value="{{ form_data.get('name', user.name) if form_data else user.name }}"
+							style="display: none; width: 100%; max-width: 320px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;"
+						/>  {# 수정 모드 이름 입력창 #}
+					</dd>
+
+					<dt style="font-weight: 600; color: #475569;">이메일</dt>  {# 이메일 라벨 #}
+					<dd style="margin: 0;">{{ user.email }}</dd>  {# 로그인/식별용 이메일 출력 #}
+
+					<dt style="font-weight: 600; color: #475569;">연락처</dt>  {# 연락처 라벨 #}
+					<dd style="margin: 0;">
+						<span class="view-only">{{ user.phone or '미등록' }}</span>  {# 조회 모드 연락처 표시 #}
+						<input
+							type="tel"
+							id="phone"
+							name="phone"
+							inputmode="numeric"
+							maxlength="13"
+							placeholder="010-0000-0000"
+							class="edit-only"
+							value="{{ form_data.get('phone', user.phone or '') if form_data else (user.phone or '') }}"
+							style="display: none; width: 100%; max-width: 320px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;"
+						/>  {# 수정 모드 연락처 입력창 (회원가입과 동일한 자동 하이픈 포맷팅 적용) #}
+					</dd>
+
+					<dt style="font-weight: 600; color: #475569;">기본 배송지</dt>  {# 배송지 라벨 #}
+					<dd style="margin: 0;">
+						<span class="view-only">  {# 조회 모드 배송지 표시 #}
+							{% if user.default_address %}
+								{% if user.postal_code %}[{{ user.postal_code }}] {% endif %}{{ user.default_address }}
+							{% else %}
+								미등록
+							{% endif %}
+						</span>
+						<div class="edit-only" style="display: none; flex-direction: column; gap: 6px; max-width: 460px;">  {# 수정 모드 우편번호 및 기본 배송지 입력 영역 #}
+							<div style="display: flex; gap: 8px; align-items: center;">  {# 우편번호 입력창과 주소 검색/입력 보조 영역 #}
+								<input
+									type="text"
+									id="postal_code"
+									name="postal_code"
+									inputmode="numeric"
+									maxlength="5"
+									placeholder="우편번호 (5자리)"
+									value="{{ form_data.get('postal_code', user.postal_code or '') if form_data else (user.postal_code or '') }}"
+									style="width: 150px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;"
+								/>
+								<button
+									type="button"
+									id="searchAddressBtn"
+									style="padding: 7px 11px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-weight: 600; cursor: pointer;"
+								>
+									주소 찾기
+								</button>
+							</div>
+							<input
+								type="text"
+								id="default_address"
+								name="default_address"
+								placeholder="기본 배송지 (도로명/지번 주소 및 상세주소)"
+								value="{{ form_data.get('default_address', user.default_address or '') if form_data else (user.default_address or '') }}"
+								style="width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;"
+							/>
+						</div>
+					</dd>
+
+					<dt style="font-weight: 600; color: #475569;">가입일</dt>  {# 가입일 라벨 #}
+					<dd style="margin: 0;">{{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else '-' }}</dd>  {# 가입 일시 포맷 출력 #}
+
+					<dt style="font-weight: 600; color: #475569;">최근 로그인</dt>  {# 최근 로그인 라벨 #}
+					<dd style="margin: 0;">{{ user.last_login_at.strftime('%Y-%m-%d %H:%M') if user.last_login_at else '기록 없음' }}</dd>  {# 마지막 로그인 일시 출력 #}
+				</dl>
 			</div>
 
-			<dl style="display: grid; grid-template-columns: 140px 1fr; row-gap: 10px; column-gap: 12px; margin: 0;">  {# 회원 기본 속성 목록입니다. #}
-				<dt style="font-weight: 600; color: #475569;">이름</dt>  {# 이름 라벨 #}
-				<dd style="margin: 0;">{{ user.name }}</dd>  {# 저장된 회원 이름 출력 #}
+			{% if user.role == 'SELLER' %}  {# 판매자 회원인 경우 seller_profiles 정보를 추가로 보여줍니다. #}
+				<div class="seller-card" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #ffffff; margin-bottom: 18px;">  {# 판매자 스토어 정보 카드입니다. #}
+					<h3 style="margin-top: 0; margin-bottom: 12px;">판매자 스토어 정보</h3>  {# 판매자 섹션 제목입니다. #}
+					{% if user.seller_profile %}  {# 연결된 SellerProfile 레코드가 있는 경우 상세 항목을 출력합니다. #}
+						<dl style="display: grid; grid-template-columns: 140px 1fr; row-gap: 10px; column-gap: 12px; align-items: center; margin: 0;">  {# 판매자 프로필 속성 목록입니다. #}
+							<dt style="font-weight: 600; color: #475569;">스토어명</dt>  {# 스토어명 라벨 #}
+							<dd style="margin: 0;">
+								<span class="view-only">{{ user.seller_profile.store_name }}</span>  {# 조회 모드 스토어명 표시 #}
+								<input
+									type="text"
+									id="store_name"
+									name="store_name"
+									class="edit-only"
+									value="{{ form_data.get('store_name', user.seller_profile.store_name) if form_data else user.seller_profile.store_name }}"
+									style="display: none; width: 100%; max-width: 320px; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box;"
+								/>  {# 수정 모드 스토어명 입력창 #}
+							</dd>
 
-				<dt style="font-weight: 600; color: #475569;">이메일</dt>  {# 이메일 라벨 #}
-				<dd style="margin: 0;">{{ user.email }}</dd>  {# 로그인/식별용 이메일 출력 #}
+							<dt style="font-weight: 600; color: #475569;">사업자등록번호</dt>  {# 사업자등록번호 라벨 #}
+							<dd style="margin: 0;">{{ user.seller_profile.business_number or '미입력' }}</dd>  {# 사업자등록번호 출력 #}
 
-				<dt style="font-weight: 600; color: #475569;">연락처</dt>  {# 연락처 라벨 #}
-				<dd style="margin: 0;">{{ user.phone or '미등록' }}</dd>  {# 연락처 미입력 시 기본 문구 표시 #}
-
-				<dt style="font-weight: 600; color: #475569;">기본 배송지</dt>  {# 배송지 라벨 #}
-				<dd style="margin: 0;">  {# 우편번호와 기본 주소 조합 출력 영역 #}
-					{% if user.default_address %}
-						{% if user.postal_code %}[{{ user.postal_code }}] {% endif %}{{ user.default_address }}
-					{% else %}
-						미등록
+							<dt style="font-weight: 600; color: #475569;">입점 승인 여부</dt>  {# 승인 상태 라벨 #}
+							<dd style="margin: 0;">{{ '승인 완료' if user.seller_profile.is_verified else '승인 대기중' }}</dd>  {# is_verified 불리언 값에 따른 상태 표시 #}
+						</dl>
+					{% else %}  {# 역할이 SELLER인데 프로필 레코드가 아직 없는 경우 안내합니다. #}
+						<p style="margin: 0; color: #64748b;">판매자 프로필 정보가 아직 등록되지 않았습니다.</p>  {# 프로필 미등록 안내 문구입니다. #}
 					{% endif %}
-				</dd>
-
-				<dt style="font-weight: 600; color: #475569;">가입일</dt>  {# 가입일 라벨 #}
-				<dd style="margin: 0;">{{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else '-' }}</dd>  {# 가입 일시 포맷 출력 #}
-
-				<dt style="font-weight: 600; color: #475569;">최근 로그인</dt>  {# 최근 로그인 라벨 #}
-				<dd style="margin: 0;">{{ user.last_login_at.strftime('%Y-%m-%d %H:%M') if user.last_login_at else '기록 없음' }}</dd>  {# 마지막 로그인 일시 출력 #}
-			</dl>
-		</div>
-
-		{% if user.role == 'SELLER' %}  {# 판매자 회원인 경우 seller_profiles 정보를 추가로 보여줍니다. #}
-			<div class="seller-card" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #ffffff; margin-bottom: 18px;">  {# 판매자 스토어 정보 카드입니다. #}
-				<h3 style="margin-top: 0; margin-bottom: 12px;">판매자 스토어 정보</h3>  {# 판매자 섹션 제목입니다. #}
-				{% if user.seller_profile %}  {# 연결된 SellerProfile 레코드가 있는 경우 상세 항목을 출력합니다. #}
-					<dl style="display: grid; grid-template-columns: 140px 1fr; row-gap: 10px; column-gap: 12px; margin: 0;">  {# 판매자 프로필 속성 목록입니다. #}
-						<dt style="font-weight: 600; color: #475569;">스토어명</dt>  {# 스토어명 라벨 #}
-						<dd style="margin: 0;">{{ user.seller_profile.store_name }}</dd>  {# 등록된 스토어명 출력 #}
-
-						<dt style="font-weight: 600; color: #475569;">사업자등록번호</dt>  {# 사업자등록번호 라벨 #}
-						<dd style="margin: 0;">{{ user.seller_profile.business_number or '미입력' }}</dd>  {# 사업자등록번호 출력 #}
-
-						<dt style="font-weight: 600; color: #475569;">입점 승인 여부</dt>  {# 승인 상태 라벨 #}
-						<dd style="margin: 0;">{{ '승인 완료' if user.seller_profile.is_verified else '승인 대기중' }}</dd>  {# is_verified 불리언 값에 따른 상태 표시 #}
-					</dl>
-				{% else %}  {# 역할이 SELLER인데 프로필 레코드가 아직 없는 경우 안내합니다. #}
-					<p style="margin: 0; color: #64748b;">판매자 프로필 정보가 아직 등록되지 않았습니다.</p>  {# 프로필 미등록 안내 문구입니다. #}
-				{% endif %}
-			</div>
-		{% endif %}
+				</div>
+			{% endif %}
+		</form>
 
 		<div class="social-card" style="border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; background: #ffffff;">  {# 소셜 로그인 연동 현황 카드입니다. #}
 			<h3 style="margin-top: 0; margin-bottom: 12px;">연동된 소셜 계정</h3>  {# 소셜 연동 섹션 제목입니다. #}
@@ -105,6 +187,214 @@
 				<p style="margin: 0; color: #64748b;">연동된 소셜 계정이 없습니다.</p>  {# 미연동 안내 문구입니다. #}
 			{% endif %}
 		</div>
+
+		<div
+			id="profileErrorMeta"
+			data-error-message="{{ error_message or '' }}"
+			data-error-field="{{ error_field or '' }}"
+			style="display: none;"
+		></div>  {# 서버 검증 실패 시 에러 메시지와 대상 필드명을 JS로 전달하는 요소입니다. #}
+
+		<script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>  {# 카카오 우편번호 서비스 스크립트를 불러옵니다. #}
+		<script>
+			(function () {
+				const form = document.getElementById("profileEditForm");
+				const editBtn = document.getElementById("editModeBtn");
+				const cancelBtn = document.getElementById("cancelEditBtn");
+				const actionBtns = document.getElementById("editActionBtns");
+				const metaEl = document.getElementById("profileErrorMeta");
+
+				const nameInput = document.getElementById("name");
+				const phoneInput = document.getElementById("phone");
+				const postalCodeInput = document.getElementById("postal_code");
+				const defaultAddressInput = document.getElementById("default_address");
+
+				const viewEls = document.querySelectorAll("#profileEditForm .view-only");
+				const editEls = document.querySelectorAll("#profileEditForm .edit-only");
+
+				const NAME_REGEX = /^[가-힣a-zA-Z]+$/;
+				const MAX_NAME_LENGTH = 30;
+
+				function formatPhoneNumber(value) {
+					const digits = (value || "").replace(/\D/g, "").slice(0, 11);
+					if (digits.startsWith("02")) {
+						if (digits.length <= 2) return digits;
+						if (digits.length <= 5) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+						if (digits.length <= 9) return `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`;
+						return `${digits.slice(0, 2)}-${digits.slice(2, 6)}-${digits.slice(6)}`;
+					}
+					if (digits.length <= 3) return digits;
+					if (digits.length <= 7) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+					return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+				}
+
+				function formatPostalCode(value) {
+					return (value || "").replace(/\D/g, "").slice(0, 5);
+				}
+
+				function syncFormattedInputs() {
+					if (phoneInput) {
+						phoneInput.value = formatPhoneNumber(phoneInput.value);
+					}
+					if (postalCodeInput) {
+						postalCodeInput.value = formatPostalCode(postalCodeInput.value);
+					}
+				}
+
+				function setEditMode(isEditing) {
+					viewEls.forEach((el) => {
+						el.style.display = isEditing ? "none" : "";
+					});
+					editEls.forEach((el) => {
+						if (!isEditing) {
+							el.style.display = "none";
+						} else if (el.tagName === "DIV") {
+							el.style.display = "flex";
+						} else {
+							el.style.display = "inline-block";
+						}
+					});
+					if (editBtn) editBtn.style.display = isEditing ? "none" : "inline-block";
+					if (actionBtns) actionBtns.style.display = isEditing ? "flex" : "none";
+					if (isEditing) {
+						syncFormattedInputs();
+					}
+				}
+
+				if (nameInput) {
+					nameInput.addEventListener("input", function () {
+						const filtered = this.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z]/g, "");
+						this.value = filtered.slice(0, MAX_NAME_LENGTH);
+					});
+				}
+
+				if (phoneInput) {
+					phoneInput.addEventListener("input", function () {
+						this.value = formatPhoneNumber(this.value);
+					});
+					phoneInput.addEventListener("blur", function () {
+						this.value = formatPhoneNumber(this.value);
+					});
+				}
+
+				if (postalCodeInput) {
+					postalCodeInput.addEventListener("input", function () {
+						this.value = formatPostalCode(this.value);
+					});
+					postalCodeInput.addEventListener("blur", function () {
+						this.value = formatPostalCode(this.value);
+					});
+				}
+
+				if (editBtn) {
+					editBtn.addEventListener("click", function () {
+						setEditMode(true);
+						if (nameInput) nameInput.focus();
+					});
+				}
+
+				if (cancelBtn) {
+					cancelBtn.addEventListener("click", function () {
+						setEditMode(false);
+					});
+				}
+
+				if (form) {
+					form.addEventListener("submit", function (event) {
+						syncFormattedInputs();
+
+						const nameValue = (nameInput ? nameInput.value : "").trim();
+						if (!nameValue) {
+							event.preventDefault();
+							alert("이름을 입력해 주세요.");
+							if (nameInput) nameInput.focus();
+							return;
+						}
+						if (nameValue.length > MAX_NAME_LENGTH) {
+							event.preventDefault();
+							alert(`이름은 최대 ${MAX_NAME_LENGTH}자까지만 입력할 수 있습니다.`);
+							if (nameInput) nameInput.focus();
+							return;
+						}
+						if (!NAME_REGEX.test(nameValue)) {
+							event.preventDefault();
+							alert("이름은 한글과 영문 대소문자만 입력할 수 있습니다.");
+							if (nameInput) nameInput.focus();
+							return;
+						}
+
+						const postalValue = (postalCodeInput ? postalCodeInput.value : "").trim();
+						const addressValue = (defaultAddressInput ? defaultAddressInput.value : "").trim();
+
+						if (postalValue && postalValue.length !== 5) {
+							event.preventDefault();
+							alert("우편번호는 숫자 5자리로 입력해 주세요.");
+							if (postalCodeInput) postalCodeInput.focus();
+							return;
+						}
+						if (postalValue && !addressValue) {
+							event.preventDefault();
+							alert("우편번호를 입력했다면 기본 배송지도 함께 입력해 주세요.");
+							if (defaultAddressInput) defaultAddressInput.focus();
+							return;
+						}
+					});
+				}
+
+				syncFormattedInputs();
+
+				const errorMessage = metaEl ? (metaEl.dataset.errorMessage || "") : "";
+				const errorField = metaEl ? (metaEl.dataset.errorField || "") : "";
+
+				if (errorMessage) {
+					setEditMode(true);
+					alert(errorMessage);
+					if (errorField) {
+						const target = document.querySelector(`#profileEditForm [name="${errorField}"]`);
+						if (target) target.focus();
+					}
+				}
+
+				const searchBtn = document.getElementById("searchAddressBtn");
+				const postalInput = document.getElementById("postal_code");
+				const addressInput = document.getElementById("default_address");
+
+				if (!searchBtn || !postalInput || !addressInput) return;
+
+				searchBtn.addEventListener("click", function () {
+					if (typeof daum === "undefined" || !daum.Postcode) {
+						alert("주소 검색 서비스를 불러오지 못했습니다. 페이지를 새로고침해 주세요.");
+						return;
+					}
+
+					new daum.Postcode({
+						oncomplete: function (data) {
+							const roadAddr = data.roadAddress || "";
+							const jibunAddr = data.jibunAddress || "";
+							let baseAddr = roadAddr || jibunAddr;
+
+							if (data.userSelectedType === "R") {
+								let extraAddr = "";
+								if (data.bname && /[동|로|가]$/g.test(data.bname)) {
+									extraAddr += data.bname;
+								}
+								if (data.buildingName && data.apartment === "Y") {
+									extraAddr += extraAddr ? `, ${data.buildingName}` : data.buildingName;
+								}
+								if (extraAddr) {
+									baseAddr += ` (${extraAddr})`;
+								}
+							}
+
+							postalInput.value = data.zonecode || "";
+							addressInput.value = baseAddr;
+							addressInput.focus();
+						},
+					}).open();
+				});
+
+			})();
+		</script>
 	</div>
 </section>
 {% endblock %}  {# 본문 블록을 종료합니다. #}

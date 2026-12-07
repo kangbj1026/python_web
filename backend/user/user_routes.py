@@ -80,15 +80,35 @@ def logout():  # 현재 세션을 초기화해 로그아웃하는 뷰 함수입�
 	return redirect(url_for("user.login"))  # 로그인 페이지로 이동합니다.
 
 
-@user_bp.route("/profile", methods=["GET"])  # 현재 로그인한 회원의 역할, 등급, 판매자/소셜 연동 상태를 확인합니다.
-def profile():  # 회원 프로필/마이페이지 화면을 렌더링하는 뷰 함수입니다.
-	current_user = get_current_user()  # 현재 로그인된 회원을 조회합니다.
-	if not current_user:  # 비로그인 상태라면 로그인 페이지로 안내 후 이동합니다.
+@user_bp.route("/profile", methods=["GET", "POST"])  # [수정] GET 조회 및 POST 내정보 수정 지원
+def profile():
+	current_user = get_current_user()
+	if not current_user:
 		flash("로그인이 필요한 페이지입니다.", "warning")
 		return redirect(url_for("user.login", next=request.path))
 
-	return render_template("auth/profile.html", user=current_user)  # 로그인한 회원 객체를 템플릿에 전달합니다.
+	if request.method == "POST":  # [추가] 내정보 수정 처리
+		form_data = request.form.to_dict()
+		try:
+			updated_user = user_service.update_profile(current_user.id, form_data)
+			flash("회원 정보가 수정되었습니다.", "success")
+			return redirect(url_for("user.profile"))
+		except FieldValidationError as exc:
+			return render_template(
+				"auth/profile.html",
+				user=current_user,
+				form_data=form_data,
+				error_message=exc.message,
+				error_field=exc.field,
+			), 400
 
+	return render_template(  # [수정] GET 요청 시에도 에러/폼 데이터 기본값 전달
+		"auth/profile.html",
+		user=current_user,
+		form_data={},
+		error_message=None,
+		error_field=None,
+	)
 
 @user_bp.route("/social/<provider>", methods=["GET"])  # 소셜 로그인(google, kakao, naver) 시작 진입점입니다.
 def social_login(provider: str):  # 실제 OAuth 인가 URL 리다이렉트 또는 테스트 콜백으로 연결하는 뷰 함수입니다.

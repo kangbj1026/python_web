@@ -271,6 +271,9 @@
 
 		let baseSearchedAddress = defaultAddressInput.value || "";  // 주소 검색으로 선택된 순수 기본 주소를 보관합니다.
 
+		const NAME_REGEX = /^[가-힣a-zA-Z]+$/;
+		const MAX_NAME_LENGTH = 30;
+
 		function toggleSellerFields() {  // 선택한 회원 유형에 따라 판매자 추가 입력란 표시 여부를 전환합니다.
 			const selectedRole = document.querySelector('input[name="role"]:checked');  // 현재 선택된 역할 라디오 버튼입니다.
 			const isSeller = selectedRole && selectedRole.value === "SELLER";  // 판매자 선택 여부입니다.
@@ -370,6 +373,15 @@
 			}).open();
 		}
 
+		// [추가] 입력 중 허용되지 않는 문자 제거 (한글 입력 조합을 위해 ㄱ-ㅎㅏ-ㅣ 포함)
+		if (nameInput) {
+			nameInput.maxLength = MAX_NAME_LENGTH; // [추가]
+			nameInput.addEventListener("input", function () {
+				const filtered = this.value.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z]/g, "");
+				this.value = filtered.slice(0, MAX_NAME_LENGTH); // [추가] 최대 30자까지만 유지
+			});
+		}
+		
 		form.addEventListener("submit", function (event) {  // 폼 제출 전 모든 입력값 유효성을 검사합니다.
 			syncFullEmail();  // 제출 직전 최신 이메일 조합을 hidden#email에 반영합니다.
 			bindBusinessNumberFormatting(); // [추가] 제출 직전 사업자등록번호 하이픈 포맷 보장
@@ -402,6 +414,27 @@
 				event.preventDefault();
 				alert("이름은 2자 이상 입력해 주세요.");
 				nameInput.focus();
+				return;
+			}
+
+			if (!nameValue) {
+				event.preventDefault();
+				alert("이름을 입력해 주세요.");
+				if (nameInput) nameInput.focus();
+				return;
+			}
+
+			if (nameValue.length > MAX_NAME_LENGTH) { // [추가]
+				event.preventDefault();
+				alert("이름은 최대 30자까지만 입력할 수 있습니다.");
+				if (nameInput) nameInput.focus();
+				return;
+			}
+
+			if (!NAME_REGEX.test(nameValue)) {
+				event.preventDefault();
+				alert("이름은 한글과 영문 대소문자만 입력할 수 있습니다.");
+				if (nameInput) nameInput.focus();
 				return;
 			}
 

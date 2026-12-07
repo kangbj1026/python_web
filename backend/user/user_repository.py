@@ -1,6 +1,7 @@
+import re
 from datetime import datetime, timezone  # 타임존이 포함된 현재 시각 기록을 위해 불러옵니다.
 from sqlalchemy.orm import Session, sessionmaker, selectinload  # 세션, 세션 팩토리, 관계 미리 로딩(selectinload)을 불러옵니다.
-
+from sqlalchemy import func
 from backend.db.session import SessionLocal  # DB 세션을 생성하는 기본 세션 팩토리를 불러옵니다.
 from backend.models.user import SellerProfile, SocialAccount, User  # 회원 관련 ORM 모델들을 불러옵니다.
 
@@ -142,3 +143,71 @@ class UserRepository:  # 회원(users, seller_profiles, social_accounts) DB 조�
 			if user:  # 회원이 존재할 때만 시각을 업데이트합니다.
 				user.last_login_at = datetime.now(timezone.utc)  # 현재 UTC 시각으로 갱신합니다.
 				session.commit()  # 변경사항을 DB에 저장합니다.
+
+	# [추가] UserRepository 클래스 내부에 메서드 추가 (기존 get_by_id, get_by_email, create_user 등 유지)
+	def exists_by_store_name(self, store_name: str) -> bool:
+		normalized_name = (store_name or "").strip().lower()
+		if not normalized_name:
+			return False
+		with self.session_factory() as session:
+			return (
+				session.query(SellerProfile.id)
+				.filter(func.lower(func.trim(SellerProfile.store_name)) == normalized_name)
+				.first()
+				is not None
+			)
+
+	# [추가] UserRepository 클래스 내부에 메서드 추가 (기존 메서드 유지)
+	def exists_by_business_number(self, business_number: str) -> bool:
+		digits = re.sub(r"\D", "", business_number or "")
+		if not digits:
+			return False
+		with self.session_factory() as session:
+			profiles = session.query(SellerProfile.business_number).filter(SellerProfile.business_number.isnot(None)).all()
+			return any(re.sub(r"\D", "", row.business_number or "") == digits for row in profiles)
+
+	# UserRepository 클래스 내부에 추가
+	def update_profile(
+		self,
+		user_id: int,
+		*,
+		name: str,
+		phone: str | None = None,
+		postal_code: str | None = None,
+		default_address: str | None = None,
+		store_name: str | None = None,
+	):
+		with self.session_factory() as session:
+			user = (
+				session.query(User)
+				.options(selectinload(User.seller_profile))
+				.filter(User.id == user_id)
+				.first()
+			)
+			if not user:
+				return None
+
+			user.name = name
+			user.phone = phone
+			user.postal_code = postal_code
+			user.default_address = default_address
+
+			if (user.role or "").upper() == "SELLER" and store_name is not None:
+				if user.seller_profile:
+					user.seller_profile.store_name = store_name
+				else:
+					session.add(
+						SellerProfile(
+							user_id=user.id,
+							store_name=store_name,
+							is_verified=False,
+						)
+					)
+
+			session.commit()
+			return (
+				session.query(User)
+				.options(selectinload(User.seller_profile), selectinload(User.social_accounts))
+				.filter(User.id == user.id)
+				.first()
+			)
