@@ -20,6 +20,8 @@ class FieldValidationError(Exception):
 
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$")  # 이메일 도메인 형식 정규식
 PHONE_PATTERN = re.compile(r"^\d{2,3}-\d{3,4}-\d{4}$")  # 000-0000-0000 형식 정규식
+NAME_PATTERN = re.compile(r"^[가-힣a-zA-Z]+$") # 한글(완성형 가-힣)과 영문 대소문자(a-zA-Z)만 허용하는 정규식
+MAX_NAME_LENGTH = 30
 
 class UserServiceError(Exception):  # 회원 도메인 비즈니스 규칙 위반 시 발생시키는 커스텀 예외입니다.
 	def __init__(self, message: str):  # 사용자에게 보여줄 에러 메시지를 저장합니다.
@@ -63,8 +65,17 @@ class UserService:  # 회원가입, 로그인, 소셜 로그인 및 회원 정�
 		if self.repository.get_by_email(email):  # 중복 이메일 확인
 			raise FieldValidationError("email", "이미 사용 중인 이메일입니다.")
 
+		if not name:
+			raise FieldValidationError("name", "이름을 입력해 주세요.")
+		
 		if len(name) < 2:  # 이름 2자 이상
 			raise FieldValidationError("name", "이름은 2자 이상 입력해 주세요.")
+
+		if len(name) > MAX_NAME_LENGTH:  # [추가] 30자 초과 시 필드 검증 예외 발생
+			raise FieldValidationError("name", f"이름은 최대 {MAX_NAME_LENGTH}자까지만 입력할 수 있습니다.")
+
+		if not NAME_PATTERN.fullmatch(name):
+			raise FieldValidationError("name", "이름은 한글과 영문 대소문자만 입력할 수 있습니다.")
 
 		if len(password) < 8:  # 비밀번호 8자 이상
 			raise FieldValidationError("password", "비밀번호는 8자 이상 입력해 주세요.")
@@ -78,9 +89,25 @@ class UserService:  # 회원가입, 로그인, 소셜 로그인 및 회원 정�
 		if not PHONE_PATTERN.match(phone):  # 연락처 형식
 			raise FieldValidationError("phone", "연락처를 000-0000-0000 형식으로 입력해 주세요.")
 
-		if role == "SELLER" and not store_name:  # 판매자 스토어명 필수
-			raise FieldValidationError("store_name", "판매자 가입 시 스토어명을 입력해 주세요.")
+		if role == "SELLER":  # 판매자 스토어명 필수
+			store_name = (data.get("store_name") or "").strip()
+			if not store_name:
+				raise FieldValidationError("store_name", "스토어명을 입력해 주세요.")
 
+			repo = getattr(self, "user_repository", None) or getattr(self, "repo", None) or UserRepository()
+			if repo.exists_by_store_name(store_name):
+				raise FieldValidationError("store_name", "이미 등록된 스토어명입니다. 다른 이름을 입력해 주세요.")
+
+		if not business_number:
+			raise FieldValidationError("business_number", "사업자등록번호를 입력해 주세요.")
+
+		biz_digits = re.sub(r"\D", "", business_number)
+		if len(biz_digits) != 10:
+			raise FieldValidationError("business_number", "사업자등록번호 10자리를 정확히 입력해 주세요.")
+
+		if repo.exists_by_business_number(biz_digits):
+			raise FieldValidationError("business_number", "이미 등록된 사업자등록번호입니다.")
+		
 		if not agreed_terms:  # 이용약관 동의 필수
 			raise FieldValidationError("agreed_terms", "필수 이용약관에 동의해 주세요.")
 
@@ -224,3 +251,94 @@ class UserService:  # 회원가입, 로그인, 소셜 로그인 및 회원 정�
 			raise UserServiceError("탈퇴 처리된 계정입니다.")
 		if user.status == "DORMANT":  # 휴면 계정 안내
 			raise UserServiceError("휴면 상태의 계정입니다. 휴면 해제 후 이용해 주세요.")
+
+	# [추가] UserService 클래스 내부에 추가
+	def update_profile(self, user_id: int, data: dict[str, Any]) -> User:
+		name = (data.get("name") or "").strip()
+		if not name:
+			raise FieldValidationError("name", "이름을 입력해 주세요.")
+		if len(name) > MAX_NAME_LENGTH:
+			raise FieldValidationError("name", f"이름은 최대 {MAX_NAME_LENGTH}자까지만 입력할 수 있습니다.")
+		if not NAME_PATTERN.fullmatch(name):
+			raise FieldValidationError("name", "이름은 한글과 영문 대소문자만 입력할 수 있습니다.")
+
+		repo = getattr(self, "user_repository", None) or getattr(self, "repo", None) or UserRepository()
+		store_name = data.get("store_name")
+		if store_name is not None:
+			cleaned_store = store_name.strip()
+			if not cleaned_store:
+				raise FieldValidationError("store_name", "스토어명을 입력해 주세요.")
+			# 본인 기존 스토어명이 아닌 경우에만 중복 검사
+			current_user = repo.get_by_id(user_id)
+			current_store = (
+				current_user.seller_profile.store_name.strip()
+				if current_user and current_user.seller_profile and current_user.seller_profile.store_name
+				else ""
+			)
+			if cleaned_store.lower() != current_store.lower() and repo.exists_by_store_name(cleaned_store):
+				raise FieldValidationError("store_name", "이미 등록된 스토어명입니다.")
+			store_name = cleaned_store
+
+		updated = repo.update_profile(
+			user_id,
+			name=name,
+			phone=data.get("phone"),
+			postal_code=data.get("postal_code"),
+			default_address=data.get("default_address"),
+			store_name=store_name,
+		)
+		if not updated:
+			raise FieldValidationError("name", "회원 정보를 찾을 수 없습니다.")
+		return updated
+
+	# UserService 클래스 내부에 추가
+	def update_profile(self, user_id: int, data: dict[str, Any]):  # 로그인된 회원의 기본 정보 및 판매자 스토어명을 검증 후 수정합니다.
+		name = (data.get("name") or "").strip()  # 이름 앞뒤 공백을 제거합니다.
+		if not name:  # 이름 필수 입력 확인
+			raise FieldValidationError("name", "이름을 입력해 주세요.")
+		if len(name) > MAX_NAME_LENGTH:  # 이름 최대 30자 제한 확인
+			raise FieldValidationError("name", f"이름은 최대 {MAX_NAME_LENGTH}자까지만 입력할 수 있습니다.")
+		if not NAME_PATTERN.fullmatch(name):  # 한글(완성형)과 영문 대소문자만 허용
+			raise FieldValidationError("name", "이름은 한글과 영문 대소문자만 입력할 수 있습니다.")
+
+		phone = (data.get("phone") or "").strip() or None  # 프론트에서 포맷팅된 연락처 문자열을 공백만 정리해 반영합니다.
+
+		postal_code = re.sub(r"\D", "", (data.get("postal_code") or "").strip())  # 우편번호는 숫자만 추출합니다.
+		default_address = (data.get("default_address") or "").strip()  # 기본 배송지 공백을 제거합니다.
+		if postal_code and len(postal_code) != 5:  # 우편번호 입력 시 5자리 여부 확인
+			raise FieldValidationError("postal_code", "우편번호는 숫자 5자리로 입력해 주세요.")
+		if postal_code and not default_address:  # 우편번호만 있고 기본 배송지가 비어 있는지 확인
+			raise FieldValidationError("default_address", "우편번호를 입력했다면 기본 배송지도 함께 입력해 주세요.")
+
+		repo = getattr(self, "user_repository", None) or getattr(self, "repo", None) or UserRepository()  # 레포지토리 인스턴스 확보
+		current_user = repo.get_by_id(user_id)  # 현재 수정 대상 회원 조회
+		if not current_user:  # 회원 레코드가 없는 경우 예외 발생
+			raise FieldValidationError("name", "회원 정보를 찾을 수 없습니다.")
+
+		store_name_arg = None  # 판매자 스토어명 수정 전달값 초기화
+		if (current_user.role or "").upper() == "SELLER" and "store_name" in data:  # 판매자 폼에서 스토어명이 넘어온 경우 검증
+			cleaned_store = (data.get("store_name") or "").strip()
+			if not cleaned_store:
+				raise FieldValidationError("store_name", "스토어명을 입력해 주세요.")
+
+			current_store = (  # 기존 등록된 스토어명 확인
+				current_user.seller_profile.store_name.strip()
+				if current_user.seller_profile and current_user.seller_profile.store_name
+				else ""
+			)
+			if cleaned_store.lower() != current_store.lower() and repo.exists_by_store_name(cleaned_store):  # 타 판매자와 스토어명 중복 여부 확인
+				raise FieldValidationError("store_name", "이미 등록된 스토어명입니다.")
+			store_name_arg = cleaned_store
+
+		updated = repo.update_profile(  # 레포지토리를 통해 DB 업데이트 수행
+			user_id,
+			name=name,
+			phone=phone,
+			postal_code=postal_code or None,
+			default_address=default_address or None,
+			store_name=store_name_arg,
+		)
+		if not updated:  # DB 반영 실패 또는 대상 미존재 시 예외 발생
+			raise FieldValidationError("name", "회원 정보를 찾을 수 없습니다.")
+
+		return updated  # 갱신된 회원 객체 반환
