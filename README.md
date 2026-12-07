@@ -1,5 +1,40 @@
 # Python Web Project (`python_web`)
 
+###### ------------------------------------------------------------------------------------------------------------------
+
+# 🛒 E-Commerce Platform & System Integration Project
+
+## 🎯 프로젝트 핵심 목표
+본 프로젝트는 **구매자·판매자 양방향 이커머스 플랫폼**을 직접 설계·구축하며, **Python 기반 백엔드 API 개발, 외부 시스템 연동, 데이터 파이프라인, AI(LLM) 서비스 통합 및 컨테이너 기반 운영 배포** 역량을 실전 수준으로 구현하는 것을 목표로 합니다.
+
+---
+
+## 🛠️ 목표 기술 스택 & 공고 역량 매핑
+
+| 영역 | 적용 기술 | 쇼핑몰 프로젝트 내 구현 목표 |
+| :--- | :--- | :--- |
+| **Backend & API** | `Python`, `Flask` → `FastAPI`, `SQLAlchemy` | • 계층형 아키텍처(Route–Service–Repository–Entity) 기반 RESTful API 설계<br>• 회원(구매자/판매자)·상품·주문·정산 핵심 비즈니스 로직 구현 및 검증 |
+| **Database & Cache** | `PostgreSQL`, `Redis`, `Vector DB` | • 관계형 데이터 모델링(ERD) 및 트랜잭션 무결성 보장<br>• Redis를 활용한 장바구니·세션·인기 상품 캐싱 및 조회 성능 최적화 |
+| **External Integration & Batch** | `REST API`, `APScheduler / Celery` | • 소셜 로그인(OAuth), 결제(PG), 주소 검색 등 외부 API 연동<br>• 미결제 주문 자동 취소, 일일 판매 정산 데이터 집계 배치(Batch) 파이프라인 구축 |
+| **AI / LLM Integration** | `LLM API (Gemini / OpenAI)`, `LangChain` | • 상품 리뷰 자동 요약 및 키워드 추출 기능 연동<br>• Vector DB 기반 자연어 상품 검색·추천 챗봇 프로토타입 구현 |
+| **Infra, Test & Docs** | `Linux`, `Docker`, `Git`, `pytest` | • Docker Compose 기반 애플리케이션·DB·Redis 통합 컨테이너 배포<br>• 핵심 서비스 단위/통합 테스트 코드 작성 및 API·ERD·테스트 결과서 산출물 관리 |
+
+---
+
+## 📌 단계별 마일스톤 (Roadmap)
+
+- [ ] **Phase 1. 핵심 도메인 및 인증 체계 구축**
+  - 구매자/판매자 회원가입, 로그인(일반/소셜), 권한 분기 및 서버·클라이언트 유효성 검증
+- [ ] **Phase 2. 상품·장바구니·주문 및 외부 API 연동**
+  - 판매자 상품 등록/재고 관리, 장바구니(Redis), 주문 및 결제·주소 API 연동
+- [ ] **Phase 3. 배치 프로그램 및 FastAPI 확장**
+  - 일일 매출 정산·미결제 만료 배치 작업 구현 및 주요 API의 FastAPI 비동기 엔드포인트 확장
+- [ ] **Phase 4. AI(LLM) 연동 및 운영 배포 완성**
+  - LLM API 기반 리뷰 요약·추천 기능 추가, `pytest` 테스트 커버리지 확보 및 Linux/Docker 환경 배포
+
+
+###### ------------------------------------------------------------------------------------------------------------------
+
 Flask, Jinja2, PostgreSQL, SQLAlchemy를 기반으로 구축한 웹 프로젝트입니다.
 초기 세팅 과정, 폴더 구조, 계층형 아키텍처, 주요 기능, 최근 작업 내역 및 향후 개발 로드맵을 기록합니다.
 
