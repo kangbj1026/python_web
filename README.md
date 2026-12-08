@@ -47,7 +47,7 @@ python backend/app.py
 ## 3. 프로젝트 폴더 구조 (`python_web`)
 
 `backend/`(모델, 레포지토리, 서비스, 라우트, 앱/설정)와 `frontend/`(정적 CSS/JS, HTML 템플릿)로 분리되어 있습니다.
-
+```
 python_web/
 ├── backend/
 │   ├── category/
@@ -106,7 +106,7 @@ python_web/
 ├── .gitignore                       # Git 제외 목록
 ├── README.md                        # 프로젝트 문서
 └── requirements.txt                 # 설치 패키지 목록
-
+```
 ---
 
 ## 4. 아키텍처 및 최근 작업 내역
