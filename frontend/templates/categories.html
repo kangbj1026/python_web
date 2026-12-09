@@ -65,7 +65,7 @@
 					<p class="product-desc">{{ item.desc }}</p>  <!-- 상품 설명을 출력합니다. -->
 					<div class="price-row">  <!-- 가격 정보들을 한 줄로 배치하는 영역입니다. -->
 						{% if item.discount %}  <!-- 기존 템플릿의 할인 키(item.discount)가 있을 때만 표시합니다. -->
-						<span class="discount-rate">{{ item.discount }}</span>  <!-- 할인 정보를 출력합니다. -->
+						<span class="discount-rate">{{ item.discount }}%</span>  <!-- 할인 정보를 출력합니다. -->
 						{% endif %}  <!-- 할인 조건문을 닫습니다. -->
 						<span class="product-price">{{ item.price }}</span>  <!-- 현재 판매가를 출력합니다. -->
 						{% if item.original_price %}  <!-- 정가 값이 있을 때만 표시합니다. -->

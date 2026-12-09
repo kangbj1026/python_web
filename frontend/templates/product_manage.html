@@ -154,6 +154,28 @@
               >
             </div>
 
+			<div class="product-form-field--full product-checkbox-group">  <!-- 메인 화면 노출 플래그(신상품/추천상품) 체크박스 영역입니다. -->
+              <label class="product-checkbox-label">  <!-- 신상품 노출 체크박스 라벨입니다. -->
+                <input
+                  type="checkbox"
+                  name="is_new"
+                  value="1"
+                  {% if edit_product and edit_product.is_new %}checked{% endif %}
+                >
+                <span>신상품 노출</span>  <!-- 신상품 섹션 노출 안내 문구입니다. -->
+              </label>
+
+              <label class="product-checkbox-label">  <!-- 추천 상품 노출 체크박스 라벨입니다. -->
+                <input
+                  type="checkbox"
+                  name="is_recommended"
+                  value="1"
+                  {% if edit_product and edit_product.is_recommended %}checked{% endif %}
+                >
+                <span>추천 상품 노출</span>  <!-- 추천 상품 섹션 노출 안내 문구입니다. -->
+              </label>
+            </div>
+
             <div class="product-form-actions">  <!-- 제출 및 취소 버튼 영역입니다. -->
               <button type="submit" class="btn btn-primary">  <!-- 등록 또는 수정 저장 버튼입니다. -->
                 {% if edit_product %}수정 저장{% else %}상품 등록{% endif %}

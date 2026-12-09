@@ -128,11 +128,18 @@ class ProductRepository:  # 상품 도메인 전용 DB 조회 및 상태 변경 
 			product.discount_rate = data["discount_rate"]
 		if "badge" in data:  # badge 키가 있으면 배지 문구를 갱신합니다.
 			product.badge = data["badge"]
+		if "is_new" in data:  # is_new 키가 있으면 신상품 노출 여부를 갱신합니다.
+			product.is_new = bool( data["is_new"] )
+		if "is_recommended" in data:  # is_recommended 키가 있으면 추천 상품 노출 여부를 갱신합니다.
+			product.is_recommended = bool( data["is_recommended"] )
 		if "card_color" in data:  # card_color 키가 있으면 썸네일 배경색을 갱신합니다.
 			product.card_color = data["card_color"]
 
-		session.commit()  # 수정 사항을 DB에 커밋합니다.
-		session.refresh( product )  # 커밋된 최신 상태를 반영합니다.
+		session.add( product )  # 현재 세션에 객체를 연결합니다.
+		session.commit()  # 변경 사항을 DB에 커밋합니다.
+		#session.refresh( product )  # 커밋된 최신 상태를 반영합니다.
+		#with self.SessionLocal() as check_session:  # 별도 세션으로 실제 DB 저장 결과를 확인합니다.
+		#	reloaded = check_session.get( Product, product_id )  # 커밋 후 DB에서 다시 읽어옵니다.
 		return serialize_product( product )  # 직렬화된 상품 딕셔너리를 반환합니다.
 
 	def delete_product( self, product_id: int ) -> bool:  # 대상 상품을 DB에서 삭제하고 성공 여부를 반환합니다.

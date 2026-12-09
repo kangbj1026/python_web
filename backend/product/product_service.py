@@ -94,6 +94,9 @@ class ProductService:  # 상품 목록 및 상세 화면용 데이터를 가공�
 		description = str( form_data.get( "description", "" ) ).strip()  # 상품 설명 문자열을 가져옵니다.
 		card_color = str( form_data.get( "card_color", "" ) ).strip() or "#f1f5f9"  # 썸네일 배경색 기본값을 지정합니다.
 
+		is_new = str( form_data.get( "is_new", "" ) ).strip().lower() in { "1", "true", "on", "yes" }  # 신상품 노출 체크박스 값을 불리언으로 변환합니다.
+		is_recommended = str( form_data.get( "is_recommended", "" ) ).strip().lower() in { "1", "true", "on", "yes" }  # 추천 상품 노출 체크박스 값을 불리언으로 변환합니다.
+
 		payload = {  # 정제된 컬럼 값 딕셔너리를 구성합니다.
 			"category_id": category_id,
 			"description": description,
@@ -103,6 +106,8 @@ class ProductService:  # 상품 목록 및 상세 화면용 데이터를 가공�
 			"discount_rate": discount_rate,
 			"badge": badge,
 			"card_color": card_color,
+			"is_new": is_new,
+        	"is_recommended": is_recommended,
 		}
 		if name:  # 상품명이 있을 때만 payload에 포함합니다.
 			payload["name"] = name

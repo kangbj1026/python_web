@@ -40,6 +40,7 @@ def format_price(value: int | float | str | None) -> str:  # 모든 화면에서
 def serialize_product( product ) -> dict:  # Product 모델을 모든 화면 공통 딕셔너리 형태로 변환하는 공용 함수입니다.
 	return {  # 메인·카테고리·전체상품·상세 화면이 같은 키와 포맷을 쓰도록 통일합니다.
 		"id": product.id,  # 상품 고유 ID입니다.
+		"category_id": getattr( product, "category_id", None ),  # 소속 카테고리 ID입니다.
 		"name": product.name,  # 상품명입니다.
 		"desc": getattr( product, "desc", None ) or getattr( product, "description", "" ),  # desc 또는 description 필드 중 있는 값을 꺼냅니다.
 		"image_url": getattr( product, "image_url", None ),  # 상품 이미지 경로 또는 URL을 전달합니다.
@@ -50,6 +51,8 @@ def serialize_product( product ) -> dict:  # Product 모델을 모든 화면 공
 		"badge": getattr( product, "badge", None ),  # 배지 텍스트를 전달합니다.
 		"hit_count": int( getattr( product, "hit_count", 0 ) or 0 ),  # 상품 상세 조회(hit) 누적 수를 정수로 전달합니다.
 		"recommend_count": int( getattr( product, "recommend_count", 0 ) or 0 ),  # 회원 추천 누적 수를 정수로 전달합니다.
+		"is_new": bool( getattr( product, "is_new", False ) ),  # 메인 화면 신상품 섹션 필터링용 불리언 플래그입니다.
+		"is_recommended": bool( getattr( product, "is_recommended", False ) ),  # 메인 화면 추천 상품 섹션 필터링용 불리언 플래그입니다.
 		"color": getattr( product, "card_color", "#f3f4f6" ),  # 썸네일 배경색(없으면 기본 연회색)을 지정합니다.
 	}
 

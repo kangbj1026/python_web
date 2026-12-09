@@ -172,3 +172,18 @@
   color: var(--text-muted);  /* 보조 텍스트 색상을 적용합니다. */
   padding: 24px 0;  /* 상하 여백을 지정합니다. */
 }
+
+.product-checkbox-group {  /* 체크박스 항목들을 가로로 나란히 배치하는 영역입니다. */
+  display: flex;  /* 체크박스 라벨들을 한 줄로 정렬합니다. */
+  gap: 20px;  /* 체크박스 항목 간 간격을 지정합니다. */
+  flex-wrap: wrap;  /* 좁은 화면에서 자연스럽게 줄바꿈되도록 허용합니다. */
+  align-items: center;  /* 세로 중앙 정렬을 맞춥니다. */
+}
+
+.product-checkbox-label {  /* 체크박스와 텍스트를 함께 클릭하기 편하게 정렬하는 라벨입니다. */
+  display: inline-flex;  /* 체크박스와 안내 문구를 가로로 나란히 둡니다. */
+  align-items: center;  /* 수직 가운데를 맞춥니다. */
+  gap: 8px;  /* 체크박스와 글자 사이 간격입니다. */
+  font-weight: 600;  /* 라벨 글씨를 강조합니다. */
+  cursor: pointer;  /* 마우스 올릴 때 클릭 가능 커서를 표시합니다. */
+}
