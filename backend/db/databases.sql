@@ -70,6 +70,9 @@ CREATE TABLE IF NOT EXISTS products (
     is_new BOOLEAN NOT NULL DEFAULT FALSE,
     is_recommended BOOLEAN NOT NULL DEFAULT FALSE,
     card_color VARCHAR(20) NOT NULL DEFAULT '#f1f5f9',
+	image_url VARCHAR(255) NULL,  -- 상품 이미지 경로/URL 컬럼을 추가합니다.
+	hit_count INTEGER NOT NULL DEFAULT 0,  -- 상품 상세 조회(hit) 누적 컬럼을 추가합니다.
+	recommend_count INTEGER NOT NULL DEFAULT 0,  -- 회원 추천 누적 컬럼을 추가합니다.
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -85,6 +88,9 @@ COMMENT ON COLUMN products.badge IS '상품 배지 문구(NEW, BEST 등)';
 COMMENT ON COLUMN products.is_new IS '신상품 노출 여부';
 COMMENT ON COLUMN products.is_recommended IS '추천 상품 노출 여부';
 COMMENT ON COLUMN products.card_color IS '상품 카드 썸네일 배경 색상 코드';
+COMMENT ON COLUMN products.image_url IS '상품 대표 이미지 경로 또는 URL';  -- image_url 컬럼 코멘트를 등록합니다.
+COMMENT ON COLUMN products.hit_count IS '상품 상세 조회(hit) 누적 수';  -- hit_count 컬럼 코멘트를 등록합니다.
+COMMENT ON COLUMN products.recommend_count IS '회원 추천 누적 수';  -- recommend_count 컬럼 코멘트를 등록합니다.
 COMMENT ON COLUMN products.created_at IS '등록 일시';
 
 
@@ -164,3 +170,17 @@ COMMENT ON COLUMN social_accounts.provider IS '소셜 제공자(GOOGLE, KAKAO, N
 COMMENT ON COLUMN social_accounts.provider_user_id IS '외부 소셜 플랫폼 회원 고유 ID';
 COMMENT ON COLUMN social_accounts.provider_email IS '소셜 계정 이메일';
 COMMENT ON COLUMN social_accounts.created_at IS '연동 일시';
+
+CREATE TABLE product_recommendations (  -- 회원별 상품 추천 이력 테이블을 생성합니다.
+    id SERIAL PRIMARY KEY,  -- 추천 이력 고유 번호(기본 키)입니다.
+    user_id INTEGER NOT NULL REFERENCES users( id ) ON DELETE CASCADE,  -- 추천을 누른 회원 ID(외래 키, 회원 삭제 시 함께 삭제)입니다.
+    product_id INTEGER NOT NULL REFERENCES products( id ) ON DELETE CASCADE,  -- 추천 대상 상품 ID(외래 키, 상품 삭제 시 함께 삭제)입니다.
+    created_at TIMESTAMP NULL,  -- 추천 등록 일시입니다.
+    CONSTRAINT uq_product_recommendation_user_product UNIQUE ( user_id, product_id )  -- 동일 회원의 동일 상품 중복 추천을 방지합니다.
+);
+
+COMMENT ON TABLE product_recommendations IS '회원별 상품 추천 이력 테이블';  -- 테이블 코멘트를 등록합니다.
+COMMENT ON COLUMN product_recommendations.id IS '추천 이력 고유 번호(기본 키)';  -- id 컬럼 코멘트를 등록합니다.
+COMMENT ON COLUMN product_recommendations.user_id IS '추천 회원 고유 번호(외래 키)';  -- user_id 컬럼 코멘트를 등록합니다.
+COMMENT ON COLUMN product_recommendations.product_id IS '추천 대상 상품 고유 번호(외래 키)';  -- product_id 컬럼 코멘트를 등록합니다.
+COMMENT ON COLUMN product_recommendations.created_at IS '추천 등록 일시';  -- created_at 컬럼 코멘트를 등록합니다.

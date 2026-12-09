@@ -1,60 +1,90 @@
+<link rel="stylesheet" href="{{ url_for( 'static', filename='css/product.css' ) }}">  <!-- 상품 전용 스타일시트 링크입니다. -->
 {% extends "base.html" %}  <!-- 공통 레이아웃 템플릿 base.html을 상속받습니다. -->
 
-{% block title %}{{ product.name if product else "상품을 찾을 수 없음" }} - {{ project_name | default("STORE Place") }}{% endblock %}  <!-- 상품명 또는 안내 문구를 탭 제목에 넣습니다. -->
+{% block title %}{{ product.name if product else "상품 상세" }} - {{ project_name | default("STORE Place") }}{% endblock %}  <!-- 브라우저 탭 제목을 상품명 또는 기본값으로 설정합니다. -->
+
+{% block extra_css %}  <!-- 상품 상세 화면 전용 CSS 파일을 불러옵니다. -->
+{% endblock %}
 
 {% block content %}  <!-- base.html의 content 블록 내용을 채웁니다. -->
-<section class="page-section">  <!-- 페이지 섹션 영역을 감쌉니다. -->
-	<div class="container">  <!-- 중앙 정렬 및 폭 제한 컨테이너입니다. -->
-	{% if product %}  <!-- 상품 데이터가 존재할 때 상세 화면을 렌더링합니다. -->
-		<div class="page-head">  <!-- 상단 경로 및 제목 영역입니다. -->
-		<div class="breadcrumb">  <!-- 브레드크럼 내비게이션입니다. -->
-			<a href="{{ url_for('main.index') }}">홈</a>  <!-- 메인('/')으로 이동하는 링크입니다. -->
-			<span>/</span>  <!-- 구분자입니다. -->
-			<a href="{{ url_for('product.product_list') }}">전체 상품</a>  <!-- 전체 상품 목록('/products/') 링크입니다. -->
-			<span>/</span>  <!-- 구분자입니다. -->
-			<span>{{ product.name }}</span>  <!-- 현재 보고 있는 상품명입니다. -->
-		</div>
-		<h1 class="page-title">{{ product.name }}</h1>  <!-- 상품 상세 제목입니다. -->
-		<p class="page-subtitle">{{ product.desc }}</p>  <!-- 상품 요약 설명입니다. -->
-		</div>
+  <section class="page-section">  <!-- 페이지 섹션 영역을 감쌉니다. -->
+    <div class="container">  <!-- 중앙 정렬 및 폭 제한 컨테이너입니다. -->
+      <div class="page-head">  <!-- 페이지 상단 제목/경로 영역입니다. -->
+        <div class="breadcrumb">  <!-- 현재 위치 경로 표시 영역입니다. -->
+          <a href="{{ url_for( 'main.index' ) }}">홈</a>  <!-- 메인 화면('/') 링크를 생성합니다. -->
+          <span>/</span>  <!-- 경로 구분자입니다. -->
+          <a href="{{ url_for( 'product.product_list' ) }}">전체 상품</a>  <!-- 전체 상품 목록 링크를 생성합니다. -->
+          <span>/</span>  <!-- 경로 구분자입니다. -->
+          <span>{{ product.name if product else "상품 상세" }}</span>  <!-- 현재 상품명을 표시합니다. -->
+        </div>
+        <h1 class="page-title">{{ product.name if product else "상품을 찾을 수 없습니다." }}</h1>  <!-- 상세 화면 메인 제목입니다. -->
+      </div>
 
-		<div class="page-body" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; align-items: start;">  <!-- 이미지 영역과 설명/가격 영역을 2단 반응형 그리드로 배치합니다. -->
-		<div class="product-thumb" style="background-color: {{ product.color }}; min-height: 300px; border-radius: 12px;">  <!-- 상품 이미지 박스를 렌더링합니다. -->
-			{% if product.badge %}  <!-- 배지 값이 있으면 표시합니다. -->
-			<span class="product-badge">{{ product.badge }}</span>  <!-- 배지 텍스트입니다. -->
-			{% endif %}
-			<span>상품 상세 이미지 영역</span>  <!-- 임시 상세 이미지 안내입니다. -->
-		</div>
+      <div class="page-body">  <!-- 페이지 본문 영역입니다. -->
+        {% with messages = get_flashed_messages() %}  <!-- 세션 플래시 메시지를 읽어옵니다. -->
+          {% if messages %}  <!-- 출력할 알림 메시지가 있을 때만 영역을 렌더링합니다. -->
+            <div class="product-flash-box">  <!-- 알림 메시지 박스입니다. -->
+              {% for msg in messages %}  <!-- 플래시 메시지를 순회하며 출력합니다. -->
+                <p class="product-flash-text">{{ msg }}</p>  <!-- 개별 알림 문구입니다. -->
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
 
-		<div>  <!-- 상품 가격 및 설명 우측 컬럼입니다. -->
-			<div class="price-row" style="margin-bottom: 16px;">  <!-- 가격 정보 행입니다. -->
-			{% if product.discount_rate %}  <!-- 할인율이 있으면 표시합니다. -->
-				<span class="discount-rate">{{ product.discount_rate }}%</span>  <!-- 할인율입니다. -->
-			{% endif %}
-			<span class="product-price" style="font-size: 1.5rem;">{{ product.price }}</span>  <!-- 판매가입니다. -->
-			{% if product.original_price %}  <!-- 정가가 있으면 표시합니다. -->
-				<span class="original-price">{{ product.original_price }}</span>  <!-- 정가입니다. -->
-			{% endif %}
-			</div>
+        {% if product %}  <!-- 조회된 상품 정보가 있을 때 상세 내용을 출력합니다. -->
+          <div class="product-detail-grid">  <!-- 상품 이미지 영역과 정보 영역을 나란히 배치합니다. -->
+            <div class="product-detail-media-box" style="background-color: {{ product.color }};">  <!-- 상품 이미지 표시 영역 및 배경색입니다. -->
+              {% if product.image_url %}  <!-- 상품 이미지 경로/URL이 있으면 실제 이미지를 렌더링합니다. -->
+                <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-thumb-media">  <!-- 상품 상세 대표 이미지입니다. -->
+              {% else %}  <!-- 이미지가 없을 때 폴백 안내 영역을 보여줍니다. -->
+                <span>상품 이미지 영역</span>  <!-- 임시 이미지 안내 문구입니다. -->
+              {% endif %}
+            </div>
 
-			<p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 24px;">  <!-- 본문 설명 문단 스타일입니다. -->
-			{{ product.desc or "상세 설명이 준비 중입니다." }}  <!-- 설명이 비어 있으면 기본 문구를 보여줍니다. -->
-			</p>
+            <div>  <!-- 상품 가격, 조회수, 회원 추천 및 설명 영역입니다. -->
+              {% if product.badge %}  <!-- 배지 값이 있을 때 배지를 출력합니다. -->
+                <span class="product-badge">{{ product.badge }}</span>  <!-- 배지 텍스트입니다. -->
+              {% endif %}
 
-			<div style="display: flex; gap: 12px;">  <!-- 액션 버튼 영역입니다. -->
-			<a href="{{ url_for('product.product_list') }}" class="btn">목록으로 돌아가기</a>  <!-- 상품 목록으로 돌아가는 버튼 링크입니다. -->
-			</div>
-		</div>
-		</div>
-	{% else %}  <!-- 상품이 없을 때(예: 존재하지 않는 ID) 보여줄 안내 화면입니다. -->
-		<div class="page-body" style="text-align: center; padding: 64px 0;">  <!-- 중앙 정렬 안내 박스입니다. -->
-		<h1 class="page-title" style="margin-bottom: 12px;">상품을 찾을 수 없습니다</h1>  <!-- 안내 제목입니다. -->
-		<p style="color: var(--text-muted); margin-bottom: 24px;">  <!-- 부가 안내 문구 스타일입니다. -->
-			삭제되었거나 존재하지 않는 상품입니다.  <!-- 안내 메시지입니다. -->
-		</p>
-		<a href="{{ url_for('product.product_list') }}" class="btn">전체 상품 보기</a>  <!-- 전체 상품 페이지로 이동하는 버튼입니다. -->
-		</div>
-	{% endif %}  <!-- product 존재 여부 조건문을 닫습니다. -->
-	</div>
-</section>
+              <h2 class="product-detail-heading">{{ product.name }}</h2>  <!-- 상품 상세 제목입니다. -->
+              <p class="product-desc product-detail-desc">{{ product.desc }}</p>  <!-- 상품 상세 설명입니다. -->
+
+              <div class="price-row product-detail-price-row">  <!-- 판매가·할인율·정가 영역입니다. -->
+                {% if product.discount_rate %}  <!-- 할인율이 있을 때만 출력합니다. -->
+                  <span class="discount-rate">{{ product.discount_rate }}%</span>  <!-- 할인율 퍼센트입니다. -->
+                {% endif %}
+                <span class="product-price">{{ product.price }}</span>  <!-- 현재 판매가입니다. -->
+                {% if product.original_price %}  <!-- 정가가 있을 때만 출력합니다. -->
+                  <span class="original-price">{{ product.original_price }}</span>  <!-- 정가입니다. -->
+                {% endif %}
+              </div>
+
+              <div class="product-detail-stats">  <!-- hit 수 및 회원 추천 수 표시 영역입니다. -->
+                <span>조회수(hit): <strong>{{ product.hit_count | default( 0 ) }}</strong></span>  <!-- 상품 누적 조회수입니다. -->
+                <span>회원 추천 수: <strong>{{ product.recommend_count | default( 0 ) }}</strong></span>  <!-- 회원 추천 누적 수입니다. -->
+              </div>
+
+              <div class="product-detail-actions">  <!-- 추천 버튼 및 목록 복귀 버튼 영역입니다. -->
+                <form action="{{ url_for( 'product.toggle_product_recommend', product_id=product.id ) }}" method="POST" class="product-inline-form">  <!-- 회원 추천 토글 요청 폼입니다. -->
+                  <button type="submit" class="btn btn-primary">  <!-- 추천 등록/취소 제출 버튼입니다. -->
+                    {% if product.is_recommended_by_user %}  <!-- 현재 로그인 회원이 이미 추천한 상태인 경우 -->
+                      추천 취소 ({{ product.recommend_count | default( 0 ) }})  <!-- 추천 취소 버튼 문구입니다. -->
+                    {% else %}  <!-- 아직 추천하지 않은 상태인 경우 -->
+                      회원 추천 ({{ product.recommend_count | default( 0 ) }})  <!-- 회원 추천 버튼 문구입니다. -->
+                    {% endif %}
+                  </button>
+                </form>
+
+                <a href="{{ url_for( 'product.product_list' ) }}" class="btn">목록으로 돌아가기</a>  <!-- 전체 상품 목록 페이지로 이동하는 링크입니다. -->
+              </div>
+            </div>
+          </div>
+        {% else %}  <!-- 상품 ID에 해당하는 데이터가 없는 경우 -->
+          <p class="product-empty-message">  <!-- 상품 없음 안내 문구입니다. -->
+            요청하신 상품을 찾을 수 없습니다.
+          </p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
 {% endblock %}  <!-- content 블록을 닫습니다. -->

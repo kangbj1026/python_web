@@ -1,0 +1,174 @@
+/* 상품 도메인 화면(목록, 상세, 간단 관리) 전용 스타일시트입니다. */
+
+.product-thumb-media {  /* 상품 썸네일 영역 안에 이미지가 꽉 차게 표시되도록 배치합니다. */
+  width: 100%;  /* 부모 썸네일 컨테이너 너비에 맞춥니다. */
+  height: 100%;  /* 부모 썸네일 컨테이너 높이에 맞춥니다. */
+  object-fit: cover;  /* 비율을 유지하면서 영역을 빈틈없이 채웁니다. */
+  display: block;  /* 하단 여백을 없애기 위해 블록 요소로 지정합니다. */
+}
+
+.product-meta-row {  /* 조회수와 회원 추천 수를 가로로 나란히 정렬하는 행입니다. */
+  display: flex;  /* 플렉스 박스로 항목을 가로 배치합니다. */
+  gap: 12px;  /* 항목 간 간격을 지정합니다. */
+  margin-top: 8px;  /* 가격 행과의 상단 여백입니다. */
+  font-size: 0.875rem;  /* 보조 정보 글자 크기를 지정합니다. */
+  color: var(--text-muted);  /* 보조 텍스트 색상을 적용합니다. */
+}
+
+.product-empty-message {  /* 목록이나 상세 데이터가 없을 때 출력하는 안내 문구 스타일입니다. */
+  text-align: center;  /* 문구를 가운데 정렬합니다. */
+  color: var(--text-muted);  /* 보조 텍스트 색상을 적용합니다. */
+  padding: 48px 0;  /* 상하 여백을 넉넉하게 줍니다. */
+}
+
+.product-flash-box {  /* 작업 결과나 오류 알림을 보여주는 플래시 메시지 박스입니다. */
+  margin-bottom: 20px;  /* 본문 요소와의 하단 간격입니다. */
+  padding: 12px 16px;  /* 내부 여백을 지정합니다. */
+  border-radius: 8px;  /* 모서리를 둥글게 처리합니다. */
+  background-color: #f8fafc;  /* 연한 배경색을 적용합니다. */
+  border: 1px solid #cbd5e1;  /* 테두리 색상을 지정합니다. */
+}
+
+.product-flash-text {  /* 플래시 메시지 내부 단락의 기본 여백을 제거합니다. */
+  margin: 0;  /* 기본 마진을 없앱니다. */
+}
+
+.product-detail-grid {  /* 상품 상세 화면에서 이미지 영역과 정보 영역을 배치하는 그리드입니다. */
+  display: grid;  /* CSS Grid 레이아웃을 사용합니다. */
+  grid-template-columns: repeat( auto-fit, minmax( 280px, 1fr ) );  /* 화면 폭에 맞춰 열 개수를 자동 조절합니다. */
+  gap: 32px;  /* 이미지 영역과 정보 영역 사이 간격입니다. */
+  align-items: start;  /* 각 칼럼의 상단을 맞춥니다. */
+}
+
+.product-detail-media-box {  /* 상품 상세 화면의 이미지/폴백 컨테이너입니다. */
+  border-radius: 12px;  /* 카드와 어울리도록 모서리를 둥글게 처리합니다. */
+  min-height: 280px;  /* 이미지가 없어도 일정 높이를 유지합니다. */
+  overflow: hidden;  /* 영역 밖으로 넘치는 이미지를 자릅니다. */
+  display: flex;  /* 내부 요소를 중앙 정렬하기 위해 플렉스를 사용합니다. */
+  align-items: center;  /* 세로 중앙 정렬합니다. */
+  justify-content: center;  /* 가로 중앙 정렬합니다. */
+}
+
+.product-detail-heading {  /* 상품 상세 제목의 상단 간격을 조정합니다. */
+  margin-top: 8px;  /* 배지 아래 여백을 줍니다. */
+}
+
+.product-detail-desc {  /* 상품 상세 설명의 상단 간격을 조정합니다. */
+  margin-top: 12px;  /* 제목 아래 여백을 줍니다. */
+}
+
+.product-detail-price-row {  /* 상품 상세 화면의 가격 행 상단 간격입니다. */
+  margin-top: 16px;  /* 설명 아래 여백을 줍니다. */
+}
+
+.product-detail-stats {  /* 상세 화면의 조회수·추천수 통계 영역입니다. */
+  display: flex;  /* 항목을 가로로 나란히 배치합니다. */
+  gap: 16px;  /* 조회수와 추천수 간격입니다. */
+  margin-top: 16px;  /* 가격 행과의 간격입니다. */
+  font-size: 0.9rem;  /* 본문보다 약간 작은 크기로 지정합니다. */
+  color: var(--text-muted);  /* 보조 텍스트 색상을 적용합니다. */
+}
+
+.product-detail-actions {  /* 상세 화면의 추천 버튼 및 목록 이동 버튼 영역입니다. */
+  display: flex;  /* 버튼을 가로로 배치합니다. */
+  gap: 12px;  /* 버튼 간 간격을 지정합니다. */
+  margin-top: 24px;  /* 통계 영역과의 간격입니다. */
+  flex-wrap: wrap;  /* 좁은 화면에서 버튼이 줄바꿈되도록 허용합니다. */
+}
+
+.product-inline-form {  /* 버튼 옆에 붙는 폼의 불필요한 외부 여백을 제거합니다. */
+  margin: 0;  /* 기본 폼 마진을 없앱니다. */
+}
+
+.product-manage-card {  /* 상품 간단 관리 화면의 등록/수정 폼 카드 박스입니다. */
+  padding: 24px;  /* 카드 내부 여백입니다. */
+  border: 1px solid #e2e8f0;  /* 연한 회색 테두리를 적용합니다. */
+  border-radius: 12px;  /* 모서리를 둥글게 처리합니다. */
+  margin-bottom: 32px;  /* 아래 상품 목록과의 간격입니다. */
+}
+
+.product-manage-card-title {  /* 관리 폼 카드 제목의 상단 여백을 제거합니다. */
+  margin-top: 0;  /* 기본 상단 마진을 없앱니다. */
+}
+
+.product-manage-form {  /* 상품 등록·수정 폼 입력 항목 그리드입니다. */
+  display: grid;  /* 그리드 레이아웃을 사용합니다. */
+  grid-template-columns: repeat( auto-fit, minmax( 220px, 1fr ) );  /* 입력 필드를 반응형 열로 배치합니다. */
+  gap: 16px;  /* 입력 필드 간 간격입니다. */
+}
+
+.product-form-field {  /* 단일 입력 필드 묶음 스타일입니다. */
+  display: flex;  /* 라벨과 입력창을 세로로 정렬하기 위해 플렉스를 사용합니다. */
+  flex-direction: column;  /* 세로 방향으로 배치합니다. */
+}
+
+.product-form-field--full {  /* 폼 그리드 전체 가로 폭을 차지하는 필드입니다. */
+  grid-column: 1 / -1;  /* 첫 열부터 끝 열까지 확장합니다. */
+}
+
+.product-form-label {  /* 입력 폼 라벨 스타일입니다. */
+  display: block;  /* 블록 요소로 배치합니다. */
+  margin-bottom: 6px;  /* 입력창과의 간격을 줍니다. */
+  font-weight: 600;  /* 라벨 글씨를 강조합니다. */
+}
+
+.product-form-label--spaced {  /* 두 번째 라벨(직접 입력 경로 라벨) 상단 간격입니다. */
+  margin-top: 10px;  /* 파일 선택 입력창과의 간격을 줍니다. */
+}
+
+.product-form-input {  /* 텍스트·숫자 입력창 공통 스타일입니다. */
+  width: 100%;  /* 부모 칼럼 너비에 맞춥니다. */
+  padding: 8px 10px;  /* 입력 내부 여백을 지정합니다. */
+  border: 1px solid #cbd5e1;  /* 입력창 테두리를 지정합니다. */
+  border-radius: 6px;  /* 모서리를 둥글게 처리합니다. */
+}
+
+.product-form-file {  /* 파일 선택 입력창 스타일입니다. */
+  width: 100%;  /* 부모 칼럼 너비에 맞춥니다. */
+  padding: 8px 10px;  /* 내부 여백을 지정합니다. */
+  border: 1px solid #cbd5e1;  /* 테두리를 지정합니다. */
+  border-radius: 6px;  /* 모서리를 둥글게 처리합니다. */
+  background-color: #ffffff;  /* 배경을 흰색으로 지정합니다. */
+}
+
+.product-form-actions {  /* 등록·수정 저장 및 취소 버튼 영역입니다. */
+  grid-column: 1 / -1;  /* 전체 폭을 차지하도록 배치합니다. */
+  display: flex;  /* 버튼을 가로로 나란히 배치합니다. */
+  gap: 10px;  /* 버튼 간 간격입니다. */
+  align-items: center;  /* 버튼 세로 정렬을 맞춥니다. */
+}
+
+.product-table-wrap {  /* 관리 테이블 가로 스크롤 래퍼입니다. */
+  overflow-x: auto;  /* 작은 화면에서 표가 넘칠 때 가로 스크롤을 허용합니다. */
+}
+
+.product-table {  /* 상품 관리 목록 테이블 스타일입니다. */
+  width: 100%;  /* 전체 너비를 사용합니다. */
+  border-collapse: collapse;  /* 셀 테두리를 합칩니다. */
+  margin-top: 12px;  /* 목록 제목과의 상단 여백입니다. */
+}
+
+.product-table-head-row {  /* 테이블 헤더 행 하단 구분선입니다. */
+  border-bottom: 2px solid #cbd5e1;  /* 헤더 아래 구분선을 굵게 표시합니다. */
+  text-align: left;  /* 셀 텍스트를 왼쪽 정렬합니다. */
+}
+
+.product-table-row {  /* 테이블 본문 행 하단 구분선입니다. */
+  border-bottom: 1px solid #e2e8f0;  /* 행 간 구분선을 지정합니다. */
+}
+
+.product-table-cell {  /* 테이블 셀 공통 여백입니다. */
+  padding: 10px;  /* 셀 안쪽 여백을 지정합니다. */
+}
+
+.product-table-actions {  /* 테이블 행의 수정·삭제 버튼 묶음입니다. */
+  padding: 10px;  /* 셀 안쪽 여백입니다. */
+  display: flex;  /* 수정 링크와 삭제 폼을 가로로 배치합니다. */
+  gap: 8px;  /* 버튼 간 간격입니다. */
+  align-items: center;  /* 세로 중앙 정렬합니다. */
+}
+
+.product-empty-list-text {  /* 관리 화면에 상품이 없을 때 표시하는 문구입니다. */
+  color: var(--text-muted);  /* 보조 텍스트 색상을 적용합니다. */
+  padding: 24px 0;  /* 상하 여백을 지정합니다. */
+}

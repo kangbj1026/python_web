@@ -1,0 +1,209 @@
+<link rel="stylesheet" href="{{ url_for( 'static', filename='css/product.css' ) }}">  <!-- 상품 전용 스타일시트 링크입니다. -->
+{% extends "base.html" %}  <!-- 공통 레이아웃 템플릿 base.html을 상속받습니다. -->
+
+{% block title %}상품 간단 관리 - {{ project_name | default("STORE Place") }}{% endblock %}  <!-- 브라우저 탭 제목을 설정합니다. -->
+
+{% block extra_css %}  <!-- 상품 관리 화면 전용 CSS 파일을 불러옵니다. -->
+{% endblock %}
+
+{% block content %}  <!-- base.html의 content 블록 내용을 채웁니다. -->
+  <section class="page-section">  <!-- 페이지 섹션 영역을 감쌉니다. -->
+    <div class="container">  <!-- 중앙 정렬 및 폭 제한 컨테이너입니다. -->
+      <div class="page-head">  <!-- 페이지 상단 제목 및 경로 영역입니다. -->
+        <div class="breadcrumb">  <!-- 현재 위치 경로 표시 영역입니다. -->
+          <a href="{{ url_for( 'main.index' ) }}">홈</a>  <!-- 홈 링크입니다. -->
+          <span>/</span>  <!-- 구분자입니다. -->
+          <a href="{{ url_for( 'product.product_list' ) }}">전체 상품</a>  <!-- 전체 상품 목록 링크입니다. -->
+          <span>/</span>  <!-- 구분자입니다. -->
+          <span>상품 간단 관리</span>  <!-- 현재 페이지 명칭입니다. -->
+        </div>
+        <h1 class="page-title">상품 간단 관리 (등록 · 수정 · 삭제)</h1>  <!-- 페이지 제목입니다. -->
+        <p class="page-subtitle">임시 관리 화면입니다. 추후 별도 관리자 페이지로 분리될 예정입니다.</p>  <!-- 임시 페이지 안내 문구입니다. -->
+      </div>
+
+      <div class="page-body">  <!-- 본문 영역입니다. -->
+        {% with messages = get_flashed_messages() %}  <!-- 플래시 메시지를 조회합니다. -->
+          {% if messages %}  <!-- 메시지가 있으면 알림 박스를 표시합니다. -->
+            <div class="product-flash-box">  <!-- 알림 박스입니다. -->
+              {% for msg in messages %}  <!-- 개별 메시지 반복 출력입니다. -->
+                <p class="product-flash-text">{{ msg }}</p>  <!-- 메시지 텍스트입니다. -->
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <!-- 상품 등록 또는 수정 폼 영역입니다. -->
+        <div class="product-manage-card">  <!-- 폼 카드 영역입니다. -->
+          <h2 class="product-manage-card-title">  <!-- edit_product 유무에 따라 등록/수정 제목을 분기합니다. -->
+            {% if edit_product %}
+              상품 수정 (#{{ edit_product.id }})  <!-- 수정 모드 제목입니다. -->
+            {% else %}
+              새 상품 등록  <!-- 등록 모드 제목입니다. -->
+            {% endif %}
+          </h2>
+
+          <form
+            action="{% if edit_product %}{{ url_for( 'product.update_product', product_id=edit_product.id ) }}{% else %}{{ url_for( 'product.create_product' ) }}{% endif %}"
+            method="POST"
+            enctype="multipart/form-data"
+            class="product-manage-form"
+          >
+            <div class="product-form-field">  <!-- 상품명 입력 필드입니다. -->
+              <label for="name" class="product-form-label">상품명 *</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                required
+                value="{{ edit_product.name if edit_product else '' }}"
+                placeholder="예: 무선 미니 가습기"
+                class="product-form-input"
+              >
+            </div>
+
+            <div class="product-form-field">  <!-- 판매가 입력 필드입니다. -->
+              <label for="price" class="product-form-label">판매가(원) *</label>
+              <input
+                type="text"
+                id="price"
+                name="price"
+                required
+                value="{{ edit_product.price if edit_product else '' }}"
+                placeholder="예: 29000"
+                class="product-form-input"
+              >
+            </div>
+
+            <div class="product-form-field">  <!-- 정가 입력 필드입니다. -->
+              <label for="original_price" class="product-form-label">정가(원)</label>
+              <input
+                type="text"
+                id="original_price"
+                name="original_price"
+                value="{{ edit_product.original_price if edit_product and edit_product.original_price else '' }}"
+                placeholder="예: 35000"
+                class="product-form-input"
+              >
+            </div>
+
+            <div class="product-form-field">  <!-- 할인율 입력 필드입니다. -->
+              <label for="discount_rate" class="product-form-label">할인율(%)</label>
+              <input
+                type="text"
+                id="discount_rate"
+                name="discount_rate"
+                value="{{ edit_product.discount_rate if edit_product and edit_product.discount_rate else '' }}"
+                placeholder="예: 17"
+                class="product-form-input"
+              >
+            </div>
+
+            <div class="product-form-field">  <!-- 배지 입력 필드입니다. -->
+              <label for="badge" class="product-form-label">배지</label>
+              <input
+                type="text"
+                id="badge"
+                name="badge"
+                value="{{ edit_product.badge if edit_product and edit_product.badge else 'NEW' }}"
+                placeholder="예: NEW, BEST"
+                class="product-form-input"
+              >
+            </div>
+
+            <div class="product-form-field">  <!-- 카테고리 ID 입력 필드입니다. -->
+              <label for="category_id" class="product-form-label">카테고리 ID</label>
+              <input
+                type="text"
+                id="category_id"
+                name="category_id"
+                value="{{ edit_product.category_id if edit_product and edit_product.category_id else '' }}"
+                placeholder="선택 입력"
+                class="product-form-input"
+              >
+            </div>
+
+            <div class="product-form-field--full">  <!-- 이미지 파일 업로드 및 경로 입력 영역입니다. -->
+              <label for="image_file" class="product-form-label">상품 이미지 파일 (이미지 전용, 최대 500MB)</label>
+              <input
+                type="file"
+                id="image_file"
+                name="image_file"
+                accept=".png,.jpg,.jpeg,.gif,.webp,image/*"
+                class="product-form-file"
+              >
+              <label for="image_url" class="product-form-label product-form-label--spaced">또는 이미지 경로 / URL 직접 입력</label>
+              <input
+                type="text"
+                id="image_url"
+                name="image_url"
+                value="{{ edit_product.image_url if edit_product and edit_product.image_url else '' }}"
+                placeholder="파일을 선택하지 않을 때 사용할 경로 또는 URL (예: /static/images/products/...)"
+                class="product-form-input"
+              >
+            </div>
+
+            <div class="product-form-field--full">  <!-- 상품 설명 입력 필드입니다. -->
+              <label for="description" class="product-form-label">상품 설명</label>
+              <input
+                type="text"
+                id="description"
+                name="description"
+                value="{{ edit_product.desc if edit_product else '' }}"
+                placeholder="간단한 상품 설명을 입력하세요."
+                class="product-form-input"
+              >
+            </div>
+
+            <div class="product-form-actions">  <!-- 제출 및 취소 버튼 영역입니다. -->
+              <button type="submit" class="btn btn-primary">  <!-- 등록 또는 수정 저장 버튼입니다. -->
+                {% if edit_product %}수정 저장{% else %}상품 등록{% endif %}
+              </button>
+              {% if edit_product %}  <!-- 수정 모드일 때 등록 모드로 돌아가는 취소 링크를 제공합니다. -->
+                <a href="{{ url_for( 'product.product_manage' ) }}" class="btn">수정 취소</a>
+              {% endif %}
+              <a href="{{ url_for( 'product.product_list' ) }}" class="btn">전체 상품 보기</a>  <!-- 전체 상품 목록 이동 링크입니다. -->
+            </div>
+          </form>
+        </div>
+
+        <!-- 등록된 상품 목록 및 수정·삭제 액션 테이블입니다. -->
+        <h2>등록된 상품 목록 ({{ products | length }}개)</h2>  <!-- 상품 목록 소제목입니다. -->
+        {% if products %}  <!-- 상품이 있을 때 테이블을 출력합니다. -->
+          <div class="product-table-wrap">  <!-- 모바일/좁은 화면 가로 스크롤 대응 영역입니다. -->
+            <table class="product-table">  <!-- 상품 관리 테이블입니다. -->
+              <thead>  <!-- 테이블 헤더 영역입니다. -->
+                <tr class="product-table-head-row">  <!-- 헤더 행입니다. -->
+                  <th class="product-table-cell">ID</th>
+                  <th class="product-table-cell">상품명</th>
+                  <th class="product-table-cell">판매가</th>
+                  <th class="product-table-cell">조회 / 추천</th>
+                  <th class="product-table-cell">관리</th>
+                </tr>
+              </thead>
+              <tbody>  <!-- 테이블 본문 행 영역입니다. -->
+                {% for item in products %}  <!-- 상품 목록을 순회하며 행을 생성합니다. -->
+                  <tr class="product-table-row">  <!-- 개별 상품 행입니다. -->
+                    <td class="product-table-cell">{{ item.id }}</td>
+                    <td class="product-table-cell">
+                      <a href="{{ url_for( 'product.product_detail', product_id=item.id ) }}">{{ item.name }}</a>
+                    </td>
+                    <td class="product-table-cell">{{ item.price }}</td>
+                    <td class="product-table-cell">조회 {{ item.hit_count | default( 0 ) }} / 추천 {{ item.recommend_count | default( 0 ) }}</td>
+                    <td class="product-table-actions">  <!-- 수정 및 삭제 액션 버튼 영역입니다. -->
+                      <a href="{{ url_for( 'product.product_manage', edit_id=item.id ) }}" class="btn">수정</a>  <!-- 수정 폼으로 불러오는 링크입니다. -->
+                      <form action="{{ url_for( 'product.delete_product', product_id=item.id ) }}" method="POST" class="product-inline-form">  <!-- 상품 삭제 POST 폼입니다. -->
+                        <button type="submit" class="btn">삭제</button>  <!-- 상품 삭제 버튼입니다. -->
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}  <!-- 상품 반복문을 닫습니다. -->
+              </tbody>
+            </table>
+          </div>
+        {% else %}  <!-- 등록된 상품이 없는 경우 안내 문구입니다. -->
+          <p class="product-empty-list-text">등록된 상품이 없습니다.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endblock %}  <!-- content 블록을 닫습니다. -->
