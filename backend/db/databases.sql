@@ -184,3 +184,34 @@ COMMENT ON COLUMN product_recommendations.id IS '추천 이력 고유 번호(기
 COMMENT ON COLUMN product_recommendations.user_id IS '추천 회원 고유 번호(외래 키)';  -- user_id 컬럼 코멘트를 등록합니다.
 COMMENT ON COLUMN product_recommendations.product_id IS '추천 대상 상품 고유 번호(외래 키)';  -- product_id 컬럼 코멘트를 등록합니다.
 COMMENT ON COLUMN product_recommendations.created_at IS '추천 등록 일시';  -- created_at 컬럼 코멘트를 등록합니다.
+
+CREATE TABLE IF NOT EXISTS carts (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+COMMENT ON TABLE carts IS '회원별 장바구니 헤더 데이터를 저장하는 테이블';
+COMMENT ON COLUMN carts.id IS '장바구니 고유 번호(PK)';
+COMMENT ON COLUMN carts.user_id IS '회원 고유 번호(FK, 회원당 1개)';
+COMMENT ON COLUMN carts.created_at IS '생성 일시';
+COMMENT ON COLUMN carts.updated_at IS '수정 일시';
+
+CREATE TABLE IF NOT EXISTS cart_items (
+    id SERIAL PRIMARY KEY,
+    cart_id INTEGER NOT NULL REFERENCES carts(id) ON DELETE CASCADE,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    quantity INTEGER NOT NULL DEFAULT 1,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_cart_item_cart_product UNIQUE (cart_id, product_id)
+);
+
+COMMENT ON TABLE cart_items IS '장바구니에 담긴 개별 상품 및 수량 데이터를 저장하는 테이블';
+COMMENT ON COLUMN cart_items.id IS '장바구니 항목 고유 번호(PK)';
+COMMENT ON COLUMN cart_items.cart_id IS '소속 장바구니 고유 번호(FK)';
+COMMENT ON COLUMN cart_items.product_id IS '상품 고유 번호(FK)';
+COMMENT ON COLUMN cart_items.quantity IS '담은 수량(기본 1)';
+COMMENT ON COLUMN cart_items.created_at IS '생성 일시';
+COMMENT ON COLUMN cart_items.updated_at IS '수정 일시';

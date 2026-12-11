@@ -1,0 +1,100 @@
+{% extends "base.html" %}  <!-- 공통 레이아웃 템플릿 base.html을 상속받습니다. -->
+
+{% block title %}장바구니 - {{ project_name | default("STORE Place") }}{% endblock %}  <!-- 브라우저 탭 제목을 설정합니다. -->
+
+{% block extra_css %}  <!-- 상품 공용 및 장바구니 전용 스타일을 불러옵니다. -->
+{% endblock %}
+
+{% block content %}  <!-- base.html의 content 블록 내용을 채웁니다. -->
+<link rel="stylesheet" href="{{ url_for( 'static', filename='css/product.css' ) }}">
+<link rel="stylesheet" href="{{ url_for( 'static', filename='css/cart.css' ) }}">
+<section class="page-section cart-page">  <!-- 장바구니 페이지 섹션 영역입니다. -->
+	<div class="container">  <!-- 중앙 정렬 및 폭 제한 컨테이너입니다. -->
+	<div class="page-head">  <!-- 페이지 상단 제목 및 경로 영역입니다. -->
+		<div class="breadcrumb">  <!-- 현재 위치 경로 표시 영역입니다. -->
+		<a href="{{ url_for( 'main.index' ) }}">홈</a>  <!-- 메인 화면 링크입니다. -->
+		<span>/</span>  <!-- 구분자입니다. -->
+		<span>장바구니</span>  <!-- 현재 페이지 이름입니다. -->
+		</div>
+		<h1 class="page-title">장바구니</h1>  <!-- 페이지 메인 제목입니다. -->
+		<p class="page-subtitle">담긴 상품 {{ cart.item_count }}종 (총 {{ cart.total_quantity }}개)</p>  <!-- 상품 종류 및 총 수량을 표시합니다. -->
+	</div>
+
+	<div class="page-body">  <!-- 본문 영역입니다. -->
+		{% with messages = get_flashed_messages() %}  <!-- 플래시 메시지를 조회합니다. -->
+		{% if messages %}  <!-- 메시지가 있을 때 알림 박스를 렌더링합니다. -->
+			<div class="product-flash-box">
+			{% for msg in messages %}
+				<p class="product-flash-text">{{ msg }}</p>
+			{% endfor %}
+			</div>
+		{% endif %}
+		{% endwith %}
+
+		{% if not cart.is_empty %}  <!-- 장바구니에 담긴 상품이 있을 때 목록 테이블을 출력합니다. -->
+		<div class="product-table-wrap">
+			<table class="product-table cart-table">
+			<thead>
+				<tr class="product-table-head-row">
+				<th class="product-table-cell">상품</th>
+				<th class="product-table-cell">단가</th>
+				<th class="product-table-cell">수량</th>
+				<th class="product-table-cell">소계</th>
+				<th class="product-table-cell">관리</th>
+				</tr>
+			</thead>
+			<tbody>
+				{% for item in cart.get( "items", [] ) %}  <!-- dict.items 메서드 충돌을 피하고 items 리스트를 안전하게 순회합니다. -->
+				<tr class="product-table-row">
+					<td class="product-table-cell">
+					<div class="cart-item-cell">
+						<div class="cart-thumb-box" style="background-color: {{ item.color }};">
+						{% if item.image_url %}
+							<img src="{{ item.image_url }}" alt="{{ item.name }}" class="cart-thumb-img">
+						{% endif %}
+						</div>
+						<a href="{{ url_for( 'product.product_detail', product_id=item.product_id ) }}" class="cart-item-link">{{ item.name }}</a>
+					</div>
+					</td>
+					<td class="product-table-cell cart-price-cell">{{ item.unit_price_text }}</td>
+					<td class="product-table-cell">
+					<form action="{{ url_for( 'cart.update_item_quantity', item_id=item.item_id ) }}" method="POST" class="cart-qty-form">
+						<input type="number" name="quantity" min="0" value="{{ item.quantity }}" class="cart-qty-input">
+						<button type="submit" class="btn">변경</button>
+					</form>
+					</td>
+					<td class="product-table-cell cart-subtotal-cell"><strong>{{ item.subtotal_text }}</strong></td>
+					<td class="product-table-actions">
+					<form action="{{ url_for( 'cart.remove_cart_item', item_id=item.item_id ) }}" method="POST" class="product-inline-form">
+						<button type="submit" class="btn">삭제</button>
+					</form>
+					</td>
+				</tr>
+				{% endfor %}
+			</tbody>
+			</table>
+		</div>
+
+		<div class="cart-summary-box">  <!-- 총 결제 예정 금액 및 액션 버튼 영역입니다. -->
+			<div class="cart-summary-total">
+			<span>총 주문 금액: </span>
+			<strong class="product-price cart-total-amount">{{ cart.total_amount_text }}</strong>
+			</div>
+			<div class="cart-summary-actions">
+			<form action="{{ url_for( 'cart.clear_cart' ) }}" method="POST" class="product-inline-form">
+				<button type="submit" class="btn">장바구니 비우기</button>
+			</form>
+			<a href="{{ url_for( 'product.product_list' ) }}" class="btn">쇼핑 계속하기</a>
+			<button type="button" class="btn btn-primary" disabled>주문하기 (다음 단계)</button>  <!-- 주문 도메인 구현 후 연결할 버튼입니다. -->
+			</div>
+		</div>
+		{% else %}  <!-- 장바구니가 비어 있을 때의 안내 화면입니다. -->
+		<div class="product-empty-message">
+			<p>장바구니가 비어 있습니다.</p>
+			<a href="{{ url_for( 'product.product_list' ) }}" class="btn btn-primary">상품 둘러보기</a>
+		</div>
+		{% endif %}
+	</div>
+	</div>
+</section>
+{% endblock %}

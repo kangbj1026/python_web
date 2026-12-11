@@ -26,7 +26,6 @@ def index():  # 메인 화면을 렌더링하는 뷰 함수입니다.
 	videos = main_service.get_videos()  # 메인 화면에 표시할 영상/룩북 목록을 조회합니다.
 	categories = main_service.get_categories()  # 메인 화면에 표시할 카테고리 목록을 조회합니다.
 	products = product_service.get_all_products()  # image_url, hit_count, recommend_count가 포함된 전체 상품 목록을 조회합니다.
-	print( "products: ", products )  # 전체 상품 목록을 콘솔에 출력합니다.
 	recommended_products = [ p for p in products if p.get( "is_recommended" ) ]  # 추천 상품 큐레이션 대상 목록을 필터링합니다.
 	new_products = [ p for p in products if p.get( "is_new" ) ]  # 신상품 노출 대상 목록을 필터링합니다.
 

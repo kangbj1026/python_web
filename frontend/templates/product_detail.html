@@ -74,7 +74,11 @@
                     {% endif %}
                   </button>
                 </form>
-
+				<form action="{{ url_for( 'cart.add_to_cart' ) }}" method="POST" class="product-inline-form">  <!-- 상품 상세에서 장바구니에 담는 폼입니다. -->
+					<input type="hidden" name="product_id" value="{{ product.id }}">  <!-- 현재 상품 ID를 함께 전송합니다. -->
+					<input type="number" name="quantity" value="1" min="1" class="cart-qty-input">  <!-- 담을 수량 입력칸입니다. -->
+					<button type="submit" class="btn btn-primary">장바구니 담기</button>  <!-- 장바구니 추가 제출 버튼입니다. -->
+				</form>
                 <a href="{{ url_for( 'product.product_list' ) }}" class="btn">목록으로 돌아가기</a>  <!-- 전체 상품 목록 페이지로 이동하는 링크입니다. -->
               </div>
             </div>

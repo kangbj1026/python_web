@@ -87,7 +87,6 @@ def update_product( product_id: int ):  # 기존 상품 정보와 선택적 새 
 		if saved_image_url:  # 새 이미지가 업로드된 경우에만 image_url을 교체합니다.
 			form_payload[ "image_url" ] = saved_image_url
 
-		print( "form_payload: ", form_payload )  # 디버깅용으로 폼 데이터를 콘솔에 출력합니다.
 		updated = product_service.update_product( product_id, form_payload )  # 상품 정보를 수정합니다.
 		if not updated:  # 대상 상품이 없는 경우 안내 메시지를 남깁니다.
 			flash( "수정할 상품을 찾을 수 없습니다." )

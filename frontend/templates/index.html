@@ -81,13 +81,28 @@
 			<article>  {# 개별 상품 정보를 담는 아티클 요소입니다. #}
 				<div class="product-thumb" style="background-color: {{ item.color }};">  {# 상품 배경색과 썸네일 영역입니다. #}
 				<span class="product-badge">{{ item.badge }}</span>  {# 신상품 배지입니다. #}
-				<span>상품 이미지 영역</span>  {# 임시 이미지 안내 문구입니다. #}
+				<div class="product-thumb" style="background-color: {{ item.color }};">  <!-- 상품 썸네일 영역 및 배경색입니다. -->
+				{% if item.badge %}  <!-- 배지 값이 있을 때만 배지를 출력합니다. -->
+					<span class="product-badge">{{ item.badge }}</span>  <!-- 배지 텍스트입니다. -->
+				{% endif %}
+				{% if item.image_url %}  <!-- 등록된 이미지 경로/URL이 있으면 실제 이미지를 표시합니다. -->
+					<img src="{{ item.image_url }}" alt="{{ item.name }}" class="product-thumb-media">  <!-- 상품 썸네일 이미지입니다. -->
+				{% else %}  <!-- 이미지가 없을 때 기존 안내 문구를 폴백으로 보여줍니다. -->
+					<span>상품 이미지 영역</span>  <!-- 임시 이미지 안내 문구입니다. -->
+				{% endif %}
 				</div>
-				<div class="product-body">  {# 상품 텍스트 정보 영역입니다. #}
-				<h3 class="product-title">{{ item.name }}</h3>  {# 상품명입니다. #}
-				<p class="product-desc">{{ item.desc }}</p>  {# 상품 설명입니다. #}
-				<div class="price-row">  {# 가격 표시 영역입니다. #}
-					<span class="product-price">{{ item.price }}</span>  {# 포맷팅된 판매가입니다. #}
+				</div>
+				<div class="product-body">  <!-- 상품 요약 정보 영역입니다. -->
+				<h3 class="product-title">{{ item.name }}</h3>  <!-- 상품명입니다. -->
+				<p class="product-desc">{{ item.desc }}</p>  <!-- 상품 설명입니다. -->
+				<div class="price-row">  <!-- 가격 정보 행입니다. -->
+					{% if item.discount_rate %}  <!-- 할인율이 있을 때만 표시합니다. -->
+					<span class="discount-rate">{{ item.discount_rate }}%</span>  <!-- 할인율입니다. -->
+					{% endif %}
+					<span class="product-price">{{ item.price }}</span>  <!-- 현재 판매가입니다. -->
+					{% if item.original_price %}  <!-- 정가가 있을 때만 표시합니다. -->
+					<span class="original-price">{{ item.original_price }}</span>  <!-- 정가입니다. -->
+					{% endif %}
 				</div>
 				</div>
 			</article>

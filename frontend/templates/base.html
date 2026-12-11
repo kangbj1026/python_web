@@ -21,7 +21,10 @@
 			<input type="text" placeholder="상품 검색..." aria-label="상품 검색">  <!-- 검색어 입력창입니다. -->
 		</div>
 
-		<button type="button" class="icon-btn">장바구니 (0)</button>  <!-- 장바구니 진입 버튼입니다. -->
+		<!--<button type="button" class="icon-btn">장바구니 ({{ cart_total_quantity }})</button>  장바구니 진입 버튼입니다.-->
+			<a href="{{ url_for( 'cart.cart_view' ) }}" class="nav-link">  <!-- 장바구니 이동 링크입니다. -->
+		장바구니{% if cart_total_quantity and cart_total_quantity > 0 %} ( {{ cart_total_quantity }} ){% endif %}  <!-- 1개 이상일 때만 ( 1 ) 형태로 수량을 표시합니다. -->
+		</a>
 
 		{% if current_user %}  <!-- 로그인된 상태일 때 내 정보와 로그아웃 버튼을 보여줍니다. -->
 			<a href="{{ url_for('user.profile') }}" class="icon-btn" style="text-decoration: none;">  <!-- 회원 프로필/등급 확인 페이지로 이동합니다. -->

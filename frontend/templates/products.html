@@ -7,61 +7,61 @@
 {% endblock %}
 
 {% block content %}  <!-- base.html의 content 블록 내용을 채웁니다. -->
-  <section class="page-section">  <!-- 페이지 섹션 영역을 감쌉니다. -->
-    <div class="container">  <!-- 중앙 정렬 및 폭 제한 컨테이너입니다. -->
-      <div class="page-head">  <!-- 페이지 상단 제목/경로 영역입니다. -->
-        <div class="breadcrumb">  <!-- 현재 위치 경로 표시 영역입니다. -->
-          <a href="{{ url_for( 'main.index' ) }}">홈</a>  <!-- 메인 화면('/') 링크를 생성합니다. -->
-          <span>/</span>  <!-- 경로 구분자입니다. -->
-          <span>전체 상품</span>  <!-- 현재 페이지 이름입니다. -->
-        </div>
-        <h1 class="page-title">전체 상품</h1>  <!-- 페이지 메인 제목입니다. -->
-        <p class="page-subtitle">등록된 상품 {{ products | length }}개를 둘러보세요.</p>  <!-- 상품 개수를 표시합니다. -->
-      </div>
+<section class="page-section">  <!-- 페이지 섹션 영역을 감쌉니다. -->
+	<div class="container">  <!-- 중앙 정렬 및 폭 제한 컨테이너입니다. -->
+	<div class="page-head">  <!-- 페이지 상단 제목/경로 영역입니다. -->
+		<div class="breadcrumb">  <!-- 현재 위치 경로 표시 영역입니다. -->
+		<a href="{{ url_for( 'main.index' ) }}">홈</a>  <!-- 메인 화면('/') 링크를 생성합니다. -->
+		<span>/</span>  <!-- 경로 구분자입니다. -->
+		<span>전체 상품</span>  <!-- 현재 페이지 이름입니다. -->
+		</div>
+		<h1 class="page-title">전체 상품</h1>  <!-- 페이지 메인 제목입니다. -->
+		<p class="page-subtitle">등록된 상품 {{ products | length }}개를 둘러보세요.</p>  <!-- 상품 개수를 표시합니다. -->
+	</div>
 
-      <div class="page-body">  <!-- 페이지 본문 영역입니다. -->
-        {% if products %}  <!-- 조회된 상품 리스트가 비어 있지 않은지 확인합니다. -->
-          <div class="product-grid">  <!-- 상품 카드를 격자로 배치하는 그리드입니다. -->
-            {% for item in products %}  <!-- 상품 목록을 하나씩 순회하며 카드를 만듭니다. -->
-              <a href="{{ url_for( 'product.product_detail', product_id=item.id ) }}" class="product-card-link">  <!-- 상품 상세 페이지 링크를 감쌉니다. -->
-                <article class="product-card">  <!-- 개별 상품 카드 박스입니다. -->
-                  <div class="product-thumb" style="background-color: {{ item.color }};">  <!-- 상품 썸네일 영역 및 배경색을 지정합니다. -->
-                    {% if item.badge %}  <!-- 배지 값이 있을 때만 배지를 출력합니다. -->
-                      <span class="product-badge">{{ item.badge }}</span>  <!-- 배지 텍스트를 표시합니다. -->
-                    {% endif %}
-                    {% if item.image_url %}  <!-- 상품 이미지 경로/URL이 있으면 실제 이미지를 렌더링합니다. -->
-                      <img src="{{ item.image_url }}" alt="{{ item.name }}" class="product-thumb-media">  <!-- 상품 대표 이미지입니다. -->
-                    {% else %}  <!-- 이미지가 없을 때 기존 안내 문구를 폴백으로 보여줍니다. -->
-                      <span>상품 이미지 영역</span>  <!-- 임시 이미지 안내 문구입니다. -->
-                    {% endif %}
-                  </div>
-                  <div class="product-body">  <!-- 상품 텍스트 정보 영역입니다. -->
-                    <h3 class="product-title">{{ item.name }}</h3>  <!-- 상품명을 출력합니다. -->
-                    <p class="product-desc">{{ item.desc }}</p>  <!-- 상품 설명을 출력합니다. -->
-                    <div class="price-row">  <!-- 가격 관련 요소들을 한 줄로 배치합니다. -->
-                      {% if item.discount_rate %}  <!-- 할인율이 있을 때만 표시합니다. -->
-                        <span class="discount-rate">{{ item.discount_rate }}%</span>  <!-- 할인율 퍼센트를 표시합니다. -->
-                      {% endif %}
-                      <span class="product-price">{{ item.price }}</span>  <!-- 현재 판매가를 출력합니다. -->
-                      {% if item.original_price %}  <!-- 정가가 있을 때만 취소선 등으로 표시할 정가 요소를 만듭니다. -->
-                        <span class="original-price">{{ item.original_price }}</span>  <!-- 정가를 출력합니다. -->
-                      {% endif %}
-                    </div>
-                    <div class="product-meta-row">  <!-- 조회수 및 회원 추천 수 표시 영역입니다. -->
-                      <span>조회 {{ item.hit_count | default( 0 ) }}</span>  <!-- 상품 누적 조회수입니다. -->
-                      <span>추천 {{ item.recommend_count | default( 0 ) }}</span>  <!-- 회원 추천 누적 수입니다. -->
-                    </div>
-                  </div>
-                </article>
-              </a>
-            {% endfor %}  <!-- 상품 반복문을 종료합니다. -->
-          </div>
-        {% else %}  <!-- 상품이 하나도 없을 때의 대체 화면입니다. -->
-          <p class="product-empty-message">  <!-- 빈 목록 안내 문구입니다. -->
-            등록된 상품이 아직 없습니다.
-          </p>
-        {% endif %}  <!-- 상품 존재 여부 조건문을 닫습니다. -->
-      </div>
-    </div>
-  </section>
+	<div class="page-body">  <!-- 페이지 본문 영역입니다. -->
+		{% if products %}  <!-- 조회된 상품 리스트가 비어 있지 않은지 확인합니다. -->
+		<div class="product-grid">  <!-- 상품 카드를 격자로 배치하는 그리드입니다. -->
+			{% for item in products %}  <!-- 상품 목록을 하나씩 순회하며 카드를 만듭니다. -->
+			<a href="{{ url_for( 'product.product_detail', product_id=item.id ) }}" class="product-card-link">  <!-- 상품 상세 페이지 링크를 감쌉니다. -->
+				<article class="product-card">  <!-- 개별 상품 카드 박스입니다. -->
+				<div class="product-thumb" style="background-color: {{ item.color }};">  <!-- 상품 썸네일 영역 및 배경색을 지정합니다. -->
+					{% if item.badge %}  <!-- 배지 값이 있을 때만 배지를 출력합니다. -->
+					<span class="product-badge">{{ item.badge }}</span>  <!-- 배지 텍스트를 표시합니다. -->
+					{% endif %}
+					{% if item.image_url %}  <!-- 상품 이미지 경로/URL이 있으면 실제 이미지를 렌더링합니다. -->
+					<img src="{{ item.image_url }}" alt="{{ item.name }}" class="product-thumb-media">  <!-- 상품 대표 이미지입니다. -->
+					{% else %}  <!-- 이미지가 없을 때 기존 안내 문구를 폴백으로 보여줍니다. -->
+					<span>상품 이미지 영역</span>  <!-- 임시 이미지 안내 문구입니다. -->
+					{% endif %}
+				</div>
+				<div class="product-body">  <!-- 상품 텍스트 정보 영역입니다. -->
+					<h3 class="product-title">{{ item.name }}</h3>  <!-- 상품명을 출력합니다. -->
+					<p class="product-desc">{{ item.desc }}</p>  <!-- 상품 설명을 출력합니다. -->
+					<div class="price-row">  <!-- 가격 관련 요소들을 한 줄로 배치합니다. -->
+					{% if item.discount_rate %}  <!-- 할인율이 있을 때만 표시합니다. -->
+						<span class="discount-rate">{{ item.discount_rate }}%</span>  <!-- 할인율 퍼센트를 표시합니다. -->
+					{% endif %}
+					<span class="product-price">{{ item.price }}</span>  <!-- 현재 판매가를 출력합니다. -->
+					{% if item.original_price %}  <!-- 정가가 있을 때만 취소선 등으로 표시할 정가 요소를 만듭니다. -->
+						<span class="original-price">{{ item.original_price }}</span>  <!-- 정가를 출력합니다. -->
+					{% endif %}
+					</div>
+					<div class="product-meta-row">  <!-- 조회수 및 회원 추천 수 표시 영역입니다. -->
+					<span>조회 {{ item.hit_count | default( 0 ) }}</span>  <!-- 상품 누적 조회수입니다. -->
+					<span>추천 {{ item.recommend_count | default( 0 ) }}</span>  <!-- 회원 추천 누적 수입니다. -->
+					</div>
+				</div>
+				</article>
+			</a>
+			{% endfor %}  <!-- 상품 반복문을 종료합니다. -->
+		</div>
+		{% else %}  <!-- 상품이 하나도 없을 때의 대체 화면입니다. -->
+		<p class="product-empty-message">  <!-- 빈 목록 안내 문구입니다. -->
+			등록된 상품이 아직 없습니다.
+		</p>
+		{% endif %}  <!-- 상품 존재 여부 조건문을 닫습니다. -->
+	</div>
+	</div>
+</section>
 {% endblock %}  <!-- content 블록을 닫습니다. -->

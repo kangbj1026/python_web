@@ -1,0 +1,107 @@
+/* 장바구니 상품 셀 레이아웃 (썸네일 + 상품명 가로 배치) */
+.cart-item-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 상품 전체 페이지 대비 반 정도 크기로 줄인 썸네일 박스 */
+.cart-thumb-box {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 72px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* 썸네일 박스 안에 딱 맞게 들어가는 이미지 */
+.cart-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 상품명 링크 */
+.cart-item-link {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 500;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.cart-item-link:hover {
+  text-decoration: underline;
+}
+
+/* 단가·소계 열 정렬 및 줄바꿈 방지 */
+.cart-price-cell,
+.cart-subtotal-cell {
+  white-space: nowrap;
+}
+
+/* 수량 입력 폼 */
+.cart-qty-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cart-qty-input {
+  width: 78px;
+  padding: 6px 8px;
+  border: 1px solid #d0d5dd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+/* 하단 총 주문 금액 및 액션 버튼 영역 */
+.cart-summary-box {
+  margin-top: 24px;
+  padding: 20px 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.cart-summary-total {
+  font-size: 16px;
+}
+
+.cart-total-amount {
+  font-size: 20px;
+  margin-left: 4px;
+}
+
+.cart-summary-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 모바일 화면 대응 */
+@media (max-width: 640px) {
+  .cart-thumb-box {
+    width: 56px;
+    height: 56px;
+    flex-basis: 56px;
+  }
+
+  .cart-qty-input {
+    width: 64px;
+  }
+
+  .cart-summary-box {
+    padding: 16px;
+  }
+}
